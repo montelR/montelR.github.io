@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 import re
 
 root = Path(__file__).resolve().parents[1] / "dist"
-expected = {"/evaluation-lab/", "/", "/projects/", "/projects/sentinel-work/", "/projects/indigo-relay/", "/projects/sentinel/", "/case-studies/", "/case-studies/agent-session-reliability/", "/case-studies/evaluation-release-gates/", "/case-studies/bounded-retrieval/", "/case-studies/observable-infrastructure/", "/about/", "/resume/", "/contact/"}
+expected = {"/evaluation-lab/", "/", "/projects/", "/projects/sentinel-work/", "/projects/indigo-relay/", "/projects/sentinel/", "/projects/audio-underlay/", "/case-studies/", "/case-studies/agent-session-reliability/", "/case-studies/evaluation-release-gates/", "/case-studies/bounded-retrieval/", "/case-studies/observable-infrastructure/", "/case-studies/concurrent-audio-optimization/", "/about/", "/resume/", "/contact/"}
 allowed_contact_links = {"https://www.linkedin.com/in/montel-rice-6b89a544b", "https://github.com/montelR"}
 contact_links = set()
 

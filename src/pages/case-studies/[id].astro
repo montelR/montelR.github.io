@@ -6,6 +6,7 @@ import {getCollection,render} from 'astro:content';
 export async function getStaticPaths(){return (await getCollection('cases')).map(entry=>({params:{id:entry.id},props:{entry}}))}
 const {entry}=Astro.props;const {Content}=await render(entry);
 const evidence = {
+  'concurrent-audio-optimization': {items:[{value:'38 → 0',label:'Polling iterations in six workloads'},{value:'100/100',label:'Targeted native tests at reviewed checkpoint'},{value:'19',label:'Audit findings'}],note:'Historical development checkpoint; corrective review and physical-device acceptance remain open. No measured battery or device latency improvement.'},
   'agent-session-reliability': {items:[{value:'19/19',label:'Offline adversarial scenarios'},{value:'197/197',label:'Selected Python tests'},{value:'12/12',label:'Mac Debug XCTest'}],note:'Historical documented test checkpoints, not a new run or production-readiness claim. Distinct suites may overlap.'},
   'evaluation-release-gates': {items:[{value:'14',label:'Paired development cases'},{value:'28/28',label:'Expected case outcomes'},{value:'HOLD',label:'Release decision'}],note:'Historical matched evaluation; no human-time measurement or release clearance.'},
   'bounded-retrieval': {items:[{value:'47.6%',label:'Targeted source latency reduction'},{value:'62.6%',label:'Multi-file debugging reduction'},{value:'48.9%',label:'Architecture documentation reduction'}],note:'Historical median CLI wall-time reductions, not current benchmarks or token savings.'},
