@@ -2,7 +2,7 @@
 title: "Beyond passing tests: optimizing concurrent audio playback"
 summary: "Replaced periodic playback polling with event-driven waits, reproduced race conditions through independent AI-assisted reviews, and maintained release boundaries despite passing automated tests."
 category: "Performance optimization & concurrency"
-status: "Measured development checkpoint · corrective review open"
+status: "Independent AI-assisted acceptance · owner-reported device completion"
 order: 5
 stack: ["Swift","AVFoundation","Swift concurrency","XCTest","Regression testing"]
 ---
@@ -39,7 +39,7 @@ This is a 100% reduction in polling iterations for the measured workloads, not a
 
 At the reviewed checkpoint (`4118027`), 83 targeted native tests and 17 audio-session tests passed. Generic iOS arm64 build-for-testing also passed in the implementation verification. A separate AI-assisted review reproduced the 100 passing native tests and 38-to-zero polling result.
 
-## Why the review remained open
+## Why passing tests initially were not enough
 
 Passing the automated suite did not establish complete concurrency correctness. Additional controlled tests identified three remaining paths:
 
@@ -47,7 +47,22 @@ Passing the automated suite did not establish complete concurrency correctness. 
 - A timed-out warm resume could deactivate the session needed for a subsequent retry, a regression introduced by the first correction.
 - An in-app selection could supersede a suspended widget lookup without promptly releasing the shared command gate.
 
-The independent review returned CHANGES REQUIRED. The next corrective pass was initiated, but its final results are not included in this checkpoint. The work distinguishes pre-existing defects from introduced regressions and preserves the original measurement denominator.
+The independent review returned CHANGES REQUIRED. The subsequent corrective pass added revision-guarded retirement for navigation timeouts, preserved warm sessions for retry and released superseded provider waits without discarding useful shared work.
+
+A further review exposed an error-ownership defect: temporary adapter pauses could clear the playing and waiting indicators while a valid Play request still existed. A failed Previous command could then publish an obsolete error against that request. The final correction used the existing playback-request ownership flag rather than transient playback indicators to decide whether shared errors could be published. This preserved genuine engine diagnostics and avoided clearing errors after recovery merely to hide the defect.
+
+## Final corrective checkpoint
+
+The December 2 implementation record at `728a555` documents:
+
+- 108 passing repository native test methods and four passing external boundary methods (112/112 total).
+- 38 → 0 polling iterations retained across the six controlled workloads.
+- Successful generic iOS arm64 build-for-testing.
+- Subsequent independent AI-assisted code acceptance, as reported by the owner.
+
+The owner subsequently reported completing the physical iPhone acceptance step and authorized closure of finding #11. The committed source record still predates that acceptance report; the portfolio did not independently inspect physical-device logs or establish a later App Store release.
+
+The work distinguishes pre-existing defects from introduced regressions and preserves the original measurement denominator.
 
 ## Engineering lesson
 

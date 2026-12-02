@@ -19,10 +19,10 @@ A structured 19-finding audit covers unnecessary work, state consistency, cancel
 
 - Four high-priority audit findings were owner-closed at a November checkpoint, with deferred device checks documented.
 - A December 2 playback optimization checkpoint reduced polling iterations from 38 to zero across six controlled workloads.
-- An independent AI-assisted review reproduced the operation-count result and 100 passing targeted native tests, but identified additional failure paths requiring correction.
+- The final corrective checkpoint (`728a555`) passed 112 native test methods (108 repository methods and four external boundary methods), retained the 38-to-zero polling result and passed generic iOS arm64 compilation. The subsequent independent AI-assisted review accepted the correction.
 
 [Read the playback optimization case study](/case-studies/concurrent-audio-optimization/).
 
 ## Scope and contribution
 
-I direct the project goals, architecture and release decisions, and work with AI coding assistants on implementation, debugging, testing and documentation. The optimization evidence concerns later development source, not the already distributed 1.1 binary. Physical-device acceptance of the playback changes remains pending.
+I direct the project goals, architecture and release decisions, and work with AI coding assistants on implementation, debugging, testing and documentation. The optimization evidence concerns later development source, not the already distributed 1.1 binary. The owner subsequently reported completing physical iPhone acceptance and authorized closure of finding #11. The committed engineering record predates that report; device test logs were not independently inspected for this portfolio.
