@@ -21,6 +21,8 @@ A structured 19-finding audit covers unnecessary work, state consistency, cancel
 - A December 2 playback optimization checkpoint reduced polling iterations from 38 to zero across six controlled workloads.
 - The final corrective checkpoint (`728a555`) passed 112 native test methods (108 repository methods and four external boundary methods), retained the 38-to-zero polling result and passed generic iOS arm64 compilation. The subsequent independent AI-assisted review accepted the correction.
 
+- Finding #12 (`1b4991b`) reduced photo preparation calls from 3 to 1, stale photo publications from 2 to 0 and library ordering stages from 4 to 2 in controlled workloads. The final native run passed 154/154 methods; the generic iOS build passed. The owner accepted all 11 physical checklist items, including one accepted without observing an in-flight removal. Independent AI-assisted review remains a separate gate.
+
 [Read the playback optimization case study](/case-studies/concurrent-audio-optimization/).
 
 ## Scope and contribution

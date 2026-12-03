@@ -64,6 +64,25 @@ The owner subsequently reported completing the physical iPhone acceptance step a
 
 The work distinguishes pre-existing defects from introduced regressions and preserves the original measurement denominator.
 
+## Follow-on optimization: superseded image and library work
+
+Finding #12 extended the same concurrency principles to widget photos, selected artwork and library ordering. The baseline (`736f2b7`) reproduced eight failed assertions in three controlled tests. Older photo requests could overwrite newer selections or restore removed pictures, while cancelled workers could continue unnecessary derivation.
+
+The correction (`1b4991b`) introduced editor-local task and generation ownership, cancellation forwarding and cooperative checkpoints between expensive stages. It retained the latest-result guard and useful shared work, and avoided redundant derivation when input returned to the published snapshot.
+
+| Controlled operation | Before → after |
+| --- | ---: |
+| Photo preparation calls | 3 → 1 |
+| Stale photo publications | 2 → 0 |
+| Library ordering stages | 4 → 2 |
+| Redundant derivation on reverted input | 1 → 0 |
+
+Nine new repository test methods covered 11 parameterized cases. The final native run passed 154/154 methods (150 repository methods plus four retained external boundary methods), and the generic iOS arm64 test build succeeded. An earlier aggregate run encountered an intermittent warm-resume failure; the isolated rerun and final aggregate passed. The intermittent result remains a follow-up, not proof of a fully resolved defect.
+
+A subsequent owner-reported physical acceptance session used the development build on an iPhone 16 Pro Max. Before installation, app data was backed up; 63/63 backed-up files were reported present with matching sizes afterward. The owner accepted 11/11 checklist items, including Home Screen widget appearance and playback, artwork switching, Music Library permission revocation and restoration, and warm-resume playback. One item, removal during photo processing, was accepted by the owner without observing the actual overlap because processing completed too quickly. No device defects were reported. Independent code acceptance for this finding is not established by the supplied record.
+
+These results are scoped operation counts and acceptance observations, not measurements of device CPU, memory, battery or latency. The later development changes are not established as distributed App Store updates.
+
 ## Engineering lesson
 
 Performance optimization requires more than removing repeated operations. Event ownership, cancellation, retries, timeouts and asynchronous state transitions must remain correct under competing commands. A passing suite is evidence of tested conditions, not permission to promote a build.
