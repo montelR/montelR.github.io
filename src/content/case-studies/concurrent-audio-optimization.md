@@ -60,7 +60,7 @@ The December 2 implementation record at `728a555` documents:
 - Successful generic iOS arm64 build-for-testing.
 - Subsequent independent AI-assisted code acceptance, as reported by the owner.
 
-The owner subsequently reported completing the physical iPhone acceptance step and authorized closure of finding #11. The committed source record still predates that acceptance report; the portfolio did not independently inspect physical-device logs or establish a later App Store release.
+The owner subsequently reported completing the physical iPhone acceptance step and authorized closure of finding #11. The subsequent canonical project record documents eight owner-reported iPhone checks and closure. The exact installed artifact was not independently captured for that finding; the portfolio did not inspect physical-device logs or establish a later App Store release.
 
 The work distinguishes pre-existing defects from introduced regressions and preserves the original measurement denominator.
 
@@ -79,9 +79,27 @@ The correction (`1b4991b`) introduced editor-local task and generation ownership
 
 Nine new repository test methods covered 11 parameterized cases. The final native run passed 154/154 methods (150 repository methods plus four retained external boundary methods), and the generic iOS arm64 test build succeeded. An earlier aggregate run encountered an intermittent warm-resume failure; the isolated rerun and final aggregate passed. The intermittent result remains a follow-up, not proof of a fully resolved defect.
 
-A subsequent owner-reported physical acceptance session used the development build on an iPhone 16 Pro Max. Before installation, app data was backed up; 63/63 backed-up files were reported present with matching sizes afterward. The owner accepted 11/11 checklist items, including Home Screen widget appearance and playback, artwork switching, Music Library permission revocation and restoration, and warm-resume playback. One item, removal during photo processing, was accepted by the owner without observing the actual overlap because processing completed too quickly. No device defects were reported. Independent code acceptance for this finding is not established by the supplied record.
+A subsequent owner-reported physical acceptance session used the development build on an iPhone 16 Pro Max. Before installation, app data was backed up; 63/63 backed-up files were reported present with matching sizes afterward. The owner accepted 11/11 checklist items, including Home Screen widget appearance and playback, artwork switching, Music Library permission revocation and restoration, and warm-resume playback. One item, removal during photo processing, was accepted by the owner without observing the actual overlap because processing completed too quickly. No device defects were reported. The subsequent canonical project record documents Codex ACCEPT WITH FOLLOW-UP and owner closure of this finding.
 
 These results are scoped operation counts and acceptance observations, not measurements of device CPU, memory, battery or latency. The later development changes are not established as distributed App Store updates.
+
+## Follow-on optimization: concurrent entitlement refreshes
+
+Finding #13 investigated overlapping StoreKit entitlement refreshes triggered by application startup, foregrounding and transaction reconciliation. In a controlled baseline reproduction, a newer scan granted Lifetime access, then an older scan completed and incorrectly replaced that result with Monthly access.
+
+The correction centralized refresh ownership in a shared worker with a monotonically increasing request generation. The worker discards superseded snapshots and performs a follow-up scan for requests arriving during an active scan. It preserves fail-closed startup, verified-current-entitlement checks, revocation exclusion, recognized product identifiers and Lifetime precedence.
+
+| Controlled workload | Before → after |
+| --- | ---: |
+| Entitlement scans for nine refresh requests | 9 → 2 |
+
+The matched burst therefore required approximately **78% fewer scans**. This is an operation-count result, not measured device latency, battery consumption or CPU usage.
+
+The final implementation checkpoint (`c716065`) recorded 165 passing native tests across 20 suites and a successful generic iOS arm64 build-for-testing. An independent AI-assisted review of the exact snapshot passed 13 tests/probes, reproduced the nine-to-two scan count, verified rejection of successive obsolete snapshots and confirmed a subsequent request starts a fresh worker. The reviewer inspected the aggregate and compilation logs rather than rerunning those entire suites; these counts must not be added together.
+
+**Disposition:** ACCEPT WITH FOLLOW-UP; no blocking implementation defect identified. The owner closed the finding in documentation commit `bff4e7d`. The bundled StoreKit lifecycle test compiled but did not complete in the native harness. Actual monthly expiry, Lifetime refunds, transaction-update delivery and finishing, direct purchase/Restore entry-point coverage and teardown during an active refresh remain follow-ups. Cancelled callers still await the shared worker; continuous requests can defer publication, although production starvation was not established. Closure does not imply end-to-end StoreKit acceptance.
+
+At this historical checkpoint, 13 of 19 original audit findings were implemented, including all four high-priority findings. The test suites at successive checkpoints overlap and must not be summed.
 
 ## Engineering lesson
 
