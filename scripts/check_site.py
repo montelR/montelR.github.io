@@ -74,7 +74,7 @@ for route in sorted(expected):
     parser.feed(html)
     assert parser.h1 == 1 and parser.main == 1 and parser.nav and parser.lang and parser.robots, route
     assert "main" in parser.ids, route
-    assert parser.primary_nav_links == [(link, "page" if link == route else None) for link in ("/", "/about/", "/projects/", "/case-studies/", "/evaluation-lab/", "/resume/", "/contact/")], route
+    assert parser.primary_nav_links == [(link, "page" if link == route else "location" if link != "/" and route.startswith(link) else None) for link in ("/", "/about/", "/projects/", "/case-studies/", "/evaluation-lab/", "/resume/", "/contact/")], route
     assert parser.downloads == ([("/Montel_Rice_Resume.pdf", "Montel_Rice_Resume.pdf")] if route == "/resume/" else []), route
     if route == "/case-studies/concurrent-audio-optimization/":
         assert parser.article_contents_count == 1, route

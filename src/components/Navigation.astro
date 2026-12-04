@@ -1,10 +1,11 @@
 ---
 const items=[['/','Home'],['/about/','About'],['/projects/','Projects'],['/case-studies/','Case studies'],['/evaluation-lab/','Lab'],['/resume/','Résumé'],['/contact/','Contact']];
 const path=Astro.url.pathname;
+const current=(url:string) => path===url ? 'page' : url!=='/' && path.startsWith(url) ? 'location' : undefined;
 ---
 <header class="shell site-header">
   <a class="brand" href="/" aria-label="Montel Rice home">MR<span>.</span></a>
   <nav aria-label="Primary">
-    {items.map(([url,label]) => <a href={url} aria-current={path===url?'page':undefined}>{label}</a>)}
+    {items.map(([url,label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
   </nav>
 </header>
