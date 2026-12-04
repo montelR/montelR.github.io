@@ -98,6 +98,8 @@ for route in sorted(expected):
     else:
         assert not parser.forms
     assert "Engineering portfolio" in html, route
+    if route in ("/projects/indigo-relay/", "/projects/sentinel/", "/projects/sentinel-work/", "/projects/audio-underlay/"):
+        assert "I direct the project goals, architecture and release decisions, and work with AI coding assistants on implementation, debugging, testing and documentation." in html, route
     assert not re.search(r'(?i)(https?://docs\.google\.com/|/home/[^/]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-proj-)', html), route
     expected_example = allowed_example_links.get(route)
     if expected_example:
