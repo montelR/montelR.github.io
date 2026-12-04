@@ -28,29 +28,41 @@ class Page(HTMLParser):
         self.nav = False
         self.in_primary_nav = False
         self.primary_nav_links = []
+        self.in_article_contents = False
+        self.article_contents_count = 0
+        self.article_section_links = []
+        self.h2_ids = []
         self.forms = []
         self.fields = {}
     def handle_starttag(self, tag, attributes):
         a = dict(attributes)
         if 'id' in a: self.ids.add(a['id'])
         if tag == 'h1': self.h1 += 1
+        if tag == 'h2': self.h2_ids.append(a.get('id'))
         if tag == 'main': self.main += 1
         if tag == 'nav':
             self.nav = True
             self.in_primary_nav = a.get('aria-label') == 'Primary'
+            self.in_article_contents = a.get('id') == 'article-contents'
+            if self.in_article_contents:
+                self.article_contents_count += 1
+                assert a.get('aria-labelledby') == 'article-contents-label'
         if tag == 'form': self.forms.append(a)
         if tag in ('input', 'textarea') and a.get('name'): self.fields[a['name']] = a
         if tag == 'html': self.lang = a.get('lang') == 'en'
         if tag == 'meta' and a.get('name') == 'robots': self.robots = a.get('content','') == 'index, follow'
         if tag == 'a' and 'href' in a:
             self.links.append(a['href'])
+            if self.in_article_contents: self.article_section_links.append(a['href'])
             if self.in_primary_nav: self.primary_nav_links.append((a['href'], a.get('aria-current')))
             if 'download' in a: self.downloads.append((a['href'], a['download']))
         if tag in ('script','img','link','iframe') and a.get('src',a.get('href','')).startswith(('http:','https:','//')):
             raise AssertionError('external resource')
 
     def handle_endtag(self, tag):
-        if tag == "nav": self.in_primary_nav = False
+        if tag == "nav":
+            self.in_primary_nav = False
+            self.in_article_contents = False
 
 actual = {"/" + str(f.parent.relative_to(root)).replace(".", "", 1).strip("/") + ("/" if f.parent != root else "") for f in root.rglob("index.html")}
 assert actual == expected, (actual, expected)
@@ -64,6 +76,15 @@ for route in sorted(expected):
     assert "main" in parser.ids, route
     assert parser.primary_nav_links == [(link, "page" if link == route else None) for link in ("/", "/about/", "/projects/", "/case-studies/", "/evaluation-lab/", "/resume/", "/contact/")], route
     assert parser.downloads == ([("/Montel_Rice_Resume.pdf", "Montel_Rice_Resume.pdf")] if route == "/resume/" else []), route
+    if route == "/case-studies/concurrent-audio-optimization/":
+        assert parser.article_contents_count == 1, route
+        assert "article-contents-label" in parser.ids, route
+        assert len(parser.h2_ids) >= 9 and all(parser.h2_ids), route
+        assert len(set(parser.h2_ids)) == len(parser.h2_ids), route
+        assert parser.article_section_links == ["#" + heading for heading in parser.h2_ids], route
+        assert parser.links.count("#article-contents") == 1, route
+    else:
+        assert parser.article_contents_count == 0 and not parser.article_section_links, route
     if route == "/contact/":
         assert len(parser.forms) == 1
         assert parser.forms[0].get("action") == "https://api.web3forms.com/submit"
@@ -100,4 +121,4 @@ assert "Allow: /" in (root / "robots.txt").read_text()
 assert (root / "favicon.svg").exists()
 assert sorted(p.relative_to(root).as_posix() for p in root.rglob("*.pdf")) == ["Montel_Rice_Resume.pdf"]
 assert (root / "Montel_Rice_Resume.pdf").read_bytes().startswith(b"%PDF-")
-print(f"PASS: {len(expected)} routes, {link_count} internal links, heading/landmark/robots checks, targeted privacy checks, two allowlisted professional profile links and four route-specific public example links")
+print(f"PASS: {len(expected)} routes, {link_count} internal links, heading/landmark/robots checks, targeted privacy checks, two allowlisted professional profile links and four route-specific public example links, and Audio Underlay section navigation")
