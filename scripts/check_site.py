@@ -7,6 +7,13 @@ root = Path(__file__).resolve().parents[1] / "dist"
 expected = {"/evaluation-lab/", "/", "/projects/", "/projects/sentinel-work/", "/projects/indigo-relay/", "/projects/sentinel/", "/projects/audio-underlay/", "/case-studies/", "/case-studies/agent-session-reliability/", "/case-studies/evaluation-release-gates/", "/case-studies/bounded-retrieval/", "/case-studies/observable-infrastructure/", "/case-studies/concurrent-audio-optimization/", "/about/", "/resume/", "/contact/"}
 allowed_contact_links = {"https://www.linkedin.com/in/montel-rice-6b89a544b", "https://github.com/montelR"}
 contact_links = set()
+allowed_example_links = {
+    "/case-studies/agent-session-reliability/": "https://github.com/montelR/montelR.github.io/tree/main/examples/session_handoff",
+    "/case-studies/evaluation-release-gates/": "https://github.com/montelR/montelR.github.io/tree/main/examples/release_gate",
+    "/case-studies/bounded-retrieval/": "https://github.com/montelR/montelR.github.io/tree/main/examples/bounded_retrieval",
+    "/case-studies/observable-infrastructure/": "https://github.com/montelR/montelR.github.io/tree/main/examples/monitoring",
+}
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -71,9 +78,14 @@ for route in sorted(expected):
         assert not parser.forms
     assert "Engineering portfolio" in html, route
     assert not re.search(r'(?i)(https?://docs\.google\.com/|/home/[^/]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-proj-)', html), route
+    expected_example = allowed_example_links.get(route)
+    if expected_example:
+        assert parser.links.count(expected_example) == 1, (route, expected_example)
     for href in parser.links:
         u = urlsplit(href)
         if u.scheme or u.netloc:
+            if expected_example and href == expected_example:
+                continue
             assert route == "/contact/" and href in allowed_contact_links, (route, href)
             contact_links.add(href)
             continue
@@ -88,4 +100,4 @@ assert "Allow: /" in (root / "robots.txt").read_text()
 assert (root / "favicon.svg").exists()
 assert sorted(p.relative_to(root).as_posix() for p in root.rglob("*.pdf")) == ["Montel_Rice_Resume.pdf"]
 assert (root / "Montel_Rice_Resume.pdf").read_bytes().startswith(b"%PDF-")
-print(f"PASS: {len(expected)} routes, {link_count} internal links, heading/landmark/robots checks, targeted privacy checks, two allowlisted professional profile links")
+print(f"PASS: {len(expected)} routes, {link_count} internal links, heading/landmark/robots checks, targeted privacy checks, two allowlisted professional profile links and four route-specific public example links")

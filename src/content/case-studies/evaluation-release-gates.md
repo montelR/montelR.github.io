@@ -50,6 +50,8 @@ All 11 tests passed, including safety violations, required-review suppression, t
 
 The example tests decision logic, not how a model or browser behaves. Its hypothetical second mechanism is not evidence of a second mechanism in Sentinel Work. Mechanism independence and eligibility must be established separately before evaluation.
 
+<p><a class="button" href="https://github.com/montelR/montelR.github.io/tree/main/examples/release_gate">View source code on GitHub <span aria-hidden="true">↗</span></a></p>
+
 ## Engineering lesson
 
 A good evaluation can produce a useful negative release decision. Freeze the criteria, preserve the denominator, distinguish repeated variants from independent causal coverage, and keep safety and usefulness decisions separate. A high pass count cannot substitute for evidence that an improvement generalizes.

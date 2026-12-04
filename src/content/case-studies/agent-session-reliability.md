@@ -46,6 +46,8 @@ The two failing baseline assertions involved a different actor and a missing act
 
 The example lives in the portfolio repository under `examples/session_handoff/`. Its README includes the two commands and expected outcomes. It uses only the Python standard library, operates on fictional in-memory data, and performs no external action. It is an educational model rather than the original implementation, authentication system, or production security test.
 
+<p><a class="button" href="https://github.com/montelR/montelR.github.io/tree/main/examples/session_handoff">View source code on GitHub <span aria-hidden="true">↗</span></a></p>
+
 ## What this demonstrates
 
 The investigation illustrates testable requirements, a reproducible negative result, a narrow correction, independently specified expectations and honest release boundaries. A passing test suite is evidence for the conditions it covers, not automatic permission to deploy.
