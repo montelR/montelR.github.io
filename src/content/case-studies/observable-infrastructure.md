@@ -35,7 +35,7 @@ The standalone example in `examples/monitoring/` uses fictional in-memory readin
 
 A 5,424-byte fictional log produced a 105-byte summary without changing original bytes. All nine tests passed, including freshness boundaries, missing data and changed evidence. This is a deterministic educational model, not a host monitoring service or production implementation.
 
-<p><a class="button" href="https://github.com/montelR/montelR.github.io/tree/main/examples/monitoring">View source code on GitHub <span aria-hidden="true">↗</span></a></p>
+<p><a class="button" href="https://github.com/montelR/montelR.github.io/tree/main/examples/monitoring">View source code on GitHub <span aria-hidden="true">→</span></a></p>
 
 ## Engineering lesson
 

@@ -1,9 +1,21 @@
 # Montel Rice | Engineering portfolio
 
-Independent technical projects in AI system reliability, software quality and infrastructure. The Astro site presents historical engineering evidence and four separate fictional, reproducible examples.
+Static Astro portfolio for IT support, software QA and automation work. It separates six years of paid enterprise healthcare IT support from independent engineering projects. Historical results, fictional demonstrations and published product interfaces are labeled by scope.
 
 ## Build and verify
 
-Use Node 24, Python 3 and Git. Run npm ci, npm run build and npm test. Each example has its own README with reproducible commands. The site is static and requires no model hardware, paid API or service credentials.
+Use Node 24 and Python 3. The existing examples need no paid API or service credentials.
 
-Historical project tests and measurements are distinguished from newly executed fictional demonstrations. No production security certification is claimed.
+```sh
+npm ci
+npm test
+npm run build
+python3 scripts/check_site.py
+python3 scripts/check_resume.py
+```
+
+The browser QA fixture in [`examples/web_qa_regression`](examples/web_qa_regression/README.md) uses an isolated local Chromium session and pinned Python Playwright. With `pip install -r examples/web_qa_regression/requirements.txt` and system Chromium installed, run `python3 -B -m unittest discover -s examples/web_qa_regression -v`. `scripts/browser_acceptance.py` performs the local viewport, touch and optional axe sweep; see its `--help` output. It never submits the real contact form. The local verification helpers `scripts/check_contact_lab.py`, `scripts/check_motion.py`, and `scripts/check_firefox_zoom.py` exercise mocked contact, motion/static fallback and Firefox/reflow behavior. Install matching Playwright browser binaries first; `FIREFOX_PATH` can select an existing Firefox binary. `scripts/compare_home_performance.py` accepts an independently built baseline checkout path and reports local cold-run medians, not field performance.
+
+The HTML résumé and existing `Montel_Rice_Resume.pdf` use [`src/data-resume.json`](src/data-resume.json). Regenerate the PDF with `python3 scripts/build_resume.py` using ReportLab 4.4.9 and DejaVu Sans. The PDF is one page and extractable; it is not tagged. `scripts/check_resume.py` requires Poppler's `pdfinfo` and `pdftotext`.
+
+Product images under `public/assets` are approved published screenshots with fictional data for the web apps; the Audio Underlay screen is public App Store 1.1. The sample QA PDF is a sanitized historical internal example with invented inventory data. No private product implementation or buyer records are included.

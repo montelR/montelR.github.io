@@ -4,8 +4,15 @@ const path=Astro.url.pathname;
 const current=(url:string) => path===url ? 'page' : url!=='/' && path.startsWith(url) ? 'location' : undefined;
 ---
 <header class="shell site-header">
-  <a class="brand" href="/" aria-label="Montel Rice home">MR<span>.</span></a>
-  <nav aria-label="Primary">
+  <a class="brand" href="/" aria-label="MR. Montel Rice home">MR<span>.</span></a>
+  <details class="mobile-navigation" id="mobile-navigation"><summary>Menu</summary><nav aria-label="Primary mobile">
+    {items.map(([url,label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
+  </nav></details>
+  <nav class="desktop-navigation" aria-label="Primary">
     {items.map(([url,label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
   </nav>
 </header>
+<script>
+  const menu=document.querySelector<HTMLDetailsElement>('#mobile-navigation');
+  menu?.addEventListener('keydown',event=>{if(event.key==='Escape' && menu.open){menu.open=false;menu.querySelector('summary')?.focus();}});
+</script>

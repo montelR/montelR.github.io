@@ -35,7 +35,7 @@ The separate example in `examples/bounded_retrieval/` creates a disposable ficti
 
 These new operation counts do not reproduce historical network latency or establish production authorization security.
 
-<p><a class="button" href="https://github.com/montelR/montelR.github.io/tree/main/examples/bounded_retrieval">View source code on GitHub <span aria-hidden="true">↗</span></a></p>
+<p><a class="button" href="https://github.com/montelR/montelR.github.io/tree/main/examples/bounded_retrieval">View source code on GitHub <span aria-hidden="true">→</span></a></p>
 
 ## Engineering lesson
 
