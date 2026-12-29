@@ -117,3 +117,11 @@ html{scrollbar-gutter:stable}body{line-height:1.6}.shell{width:min(1170px,calc(1
 @media(max-width:760px){.product-gallery,.product-gallery[data-active=jobs],.product-gallery[data-active=audio]{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.product-gallery{transition:none}}
 @media(max-width:760px){.qa-feature{grid-template-columns:minmax(0,1fr)}.qa-feature>div{min-width:0}}
+
+@media (min-width: 761px) and (max-height: 450px) and (orientation: landscape) {
+  .signal-hero{align-items:start;padding-block:.65rem}
+  .signal-hero h1{font-size:clamp(2.65rem,5.6vw,4.2rem);margin:.16rem 0 .42rem}
+  .signal-hero .subtitle{font-size:clamp(1.25rem,2.3vw,1.65rem);margin-bottom:.45rem}
+  .signal-hero .intro{font-size:1rem;line-height:1.45;margin:.35rem 0}
+  .signal-hero .buttons{margin:.52rem 0}
+}
