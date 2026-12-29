@@ -12,7 +12,7 @@ allowed_public_links = {
     "/projects/reseller-batch-ledger/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/reseller-batch-ledger/"},
     "/projects/job-application-tracker/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/job-application-tracker/"},
     "/projects/audio-underlay/": {"https://apps.apple.com/us/app/audio-underlay/id6831832229"},
-    "/case-studies/stale-cross-tab-write/": {"https://github.com/montelR/montelR.github.io/tree/portfolio/signal-and-proof-redesign/examples/web_qa_regression"},
+    "/case-studies/stale-cross-tab-write/": {"https://github.com/montelR/montelR.github.io/tree/abf6249c12f1491a43972222ffd890a79cd7e57c/examples/web_qa_regression"},
 }
 
 allowed_example_links = {

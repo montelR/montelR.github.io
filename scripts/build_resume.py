@@ -41,5 +41,5 @@ for item in data['projects']:
 para(escape(data['attribution']),'SmallCustom')
 section('EDUCATION');para(escape(data['education']),'SmallCustom')
 out=ROOT/'public/Montel_Rice_Resume.pdf'
-SimpleDocTemplate(str(out),pagesize=letter,rightMargin=42,leftMargin=42,topMargin=35,bottomMargin=35,title='Montel Rice - Resume',author='Montel Rice').build(S)
+SimpleDocTemplate(str(out),pagesize=letter,rightMargin=30,leftMargin=30,topMargin=35,bottomMargin=35,title='Montel Rice - Resume',author='Montel Rice').build(S)
 print(out)
