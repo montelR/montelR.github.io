@@ -4,9 +4,17 @@ from urllib.parse import urlsplit
 import re
 
 root = Path(__file__).resolve().parents[1] / "dist"
-expected = {"/evaluation-lab/", "/", "/projects/", "/projects/sentinel-work/", "/projects/indigo-relay/", "/projects/sentinel/", "/projects/audio-underlay/", "/case-studies/", "/case-studies/agent-session-reliability/", "/case-studies/evaluation-release-gates/", "/case-studies/bounded-retrieval/", "/case-studies/observable-infrastructure/", "/case-studies/concurrent-audio-optimization/", "/about/", "/resume/", "/contact/"}
+expected = {"/evaluation-lab/", "/", "/projects/", "/projects/sentinel-work/", "/projects/indigo-relay/", "/projects/sentinel/", "/projects/audio-underlay/", "/case-studies/", "/case-studies/agent-session-reliability/", "/case-studies/evaluation-release-gates/", "/case-studies/bounded-retrieval/", "/case-studies/observable-infrastructure/", "/case-studies/concurrent-audio-optimization/", "/case-studies/stale-cross-tab-write/", "/case-studies/offline-recovery-across-devices/", "/projects/reseller-batch-ledger/", "/projects/job-application-tracker/", "/about/", "/resume/", "/contact/"}
 allowed_contact_links = {"https://www.linkedin.com/in/montel-rice-6b89a544b", "https://github.com/montelR"}
 contact_links = set()
+descriptions = set()
+allowed_public_links = {
+    "/projects/reseller-batch-ledger/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/reseller-batch-ledger/"},
+    "/projects/job-application-tracker/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/job-application-tracker/"},
+    "/projects/audio-underlay/": {"https://apps.apple.com/us/app/audio-underlay/id6831832229"},
+    "/case-studies/stale-cross-tab-write/": {"https://github.com/montelR/montelR.github.io/tree/portfolio/signal-and-proof-redesign/examples/web_qa_regression"},
+}
+
 allowed_example_links = {
     "/case-studies/agent-session-reliability/": "https://github.com/montelR/montelR.github.io/tree/main/examples/session_handoff",
     "/case-studies/evaluation-release-gates/": "https://github.com/montelR/montelR.github.io/tree/main/examples/release_gate",
@@ -34,10 +42,16 @@ class Page(HTMLParser):
         self.h2_ids = []
         self.forms = []
         self.fields = {}
+        self.canonical = []
+        self.meta = {}
+        self.images = []
     def handle_starttag(self, tag, attributes):
         a = dict(attributes)
         if 'id' in a: self.ids.add(a['id'])
         if tag == 'h1': self.h1 += 1
+        if tag == 'meta': self.meta[a.get('property',a.get('name'))] = a.get('content')
+        if tag == 'link' and a.get('rel') == 'canonical': self.canonical.append(a.get('href'))
+        if tag == 'img': self.images.append(a)
         if tag == 'h2': self.h2_ids.append(a.get('id'))
         if tag == 'main': self.main += 1
         if tag == 'nav':
@@ -56,7 +70,7 @@ class Page(HTMLParser):
             if self.in_article_contents: self.article_section_links.append(a['href'])
             if self.in_primary_nav: self.primary_nav_links.append((a['href'], a.get('aria-current')))
             if 'download' in a: self.downloads.append((a['href'], a['download']))
-        if tag in ('script','img','link','iframe') and a.get('src',a.get('href','')).startswith(('http:','https:','//')):
+        if tag in ('script','img','link','iframe') and a.get('rel') != 'canonical' and a.get('src',a.get('href','')).startswith(('http:','https:','//')):
             raise AssertionError('external resource')
 
     def handle_endtag(self, tag):
@@ -73,13 +87,26 @@ for route in sorted(expected):
     parser = Page()
     parser.feed(html)
     assert parser.h1 == 1 and parser.main == 1 and parser.nav and parser.lang and parser.robots, route
+    canonical='https://montelr.github.io'+route
+    assert parser.canonical == [canonical], (route, parser.canonical)
+    assert all(parser.meta.get(k) for k in ('description','og:title','og:description','og:url','og:image','og:image:alt','twitter:card')), route
+    assert parser.meta['og:url'] == canonical and parser.meta['og:image'] == 'https://montelr.github.io/assets/montel-rice-share.png', route
+    assert parser.meta['description'] not in descriptions, (route, parser.meta['description'])
+    descriptions.add(parser.meta['description'])
+    assert parser.meta['twitter:card'] == 'summary_large_image', route
+    for img in parser.images:
+        assert img.get('alt') and img.get('width') and img.get('height'), (route,img)
+        assert img['src'].startswith('/') and (root/img['src'].lstrip('/')).exists(), (route,img)
     assert "main" in parser.ids, route
     assert parser.primary_nav_links == [(link, "page" if link == route else "location" if link != "/" and route.startswith(link) else None) for link in ("/", "/about/", "/projects/", "/case-studies/", "/evaluation-lab/", "/resume/", "/contact/")], route
-    assert parser.downloads == ([("/Montel_Rice_Resume.pdf", "Montel_Rice_Resume.pdf")] if route == "/resume/" else []), route
-    if route == "/case-studies/concurrent-audio-optimization/":
+    expected_downloads = {"/": [("/Montel_Rice_Resume.pdf", "Montel_Rice_Resume.pdf")],
+                          "/resume/": [("/Montel_Rice_Resume.pdf", "Montel_Rice_Resume.pdf")],
+                          "/case-studies/stale-cross-tab-write/": [("/assets/sample-qa-report.pdf", "sample-qa-report.pdf")]}
+    assert parser.downloads == expected_downloads.get(route, []), route
+    if route in ("/case-studies/concurrent-audio-optimization/", "/case-studies/stale-cross-tab-write/", "/case-studies/offline-recovery-across-devices/"):
         assert parser.article_contents_count == 1, route
         assert "article-contents-label" in parser.ids, route
-        assert len(parser.h2_ids) >= 9 and all(parser.h2_ids), route
+        assert len(parser.h2_ids) >= (9 if route == "/case-studies/concurrent-audio-optimization/" else 5) and all(parser.h2_ids), route
         assert len(set(parser.h2_ids)) == len(parser.h2_ids), route
         assert parser.article_section_links == ["#" + heading for heading in parser.h2_ids], route
         assert parser.links.count("#article-contents") == 1, route
@@ -109,18 +136,32 @@ for route in sorted(expected):
         if u.scheme or u.netloc:
             if expected_example and href == expected_example:
                 continue
-            assert route == "/contact/" and href in allowed_contact_links, (route, href)
-            contact_links.add(href)
+            if route == "/contact/":
+                assert href in allowed_contact_links, (route,href)
+                contact_links.add(href)
+            else: assert href in allowed_public_links.get(route,set()), (route,href)
             continue
         assert not u.scheme and not u.netloc, (route, href)
         if u.path:
-            assert u.path in expected or (route == "/resume/" and u.path == "/Montel_Rice_Resume.pdf"), (route, href)
+            assert u.path in expected or u.path == "/Montel_Rice_Resume.pdf" or (route == "/case-studies/stale-cross-tab-write/" and u.path == "/assets/sample-qa-report.pdf"), (route, href)
         if u.fragment and not u.path:
             assert u.fragment in parser.ids, (route,href)
         link_count += 1
 assert contact_links == allowed_contact_links, contact_links
 assert "Allow: /" in (root / "robots.txt").read_text()
 assert (root / "favicon.svg").exists()
-assert sorted(p.relative_to(root).as_posix() for p in root.rglob("*.pdf")) == ["Montel_Rice_Resume.pdf"]
+assert sorted(p.relative_to(root).as_posix() for p in root.rglob("*.pdf")) == ["Montel_Rice_Resume.pdf","assets/sample-qa-report.pdf"]
+assert (root / "assets/sample-qa-report.pdf").read_bytes().startswith(b"%PDF-")
+from hashlib import sha256
+assert sha256((root / "assets/sample-qa-report.pdf").read_bytes()).hexdigest() == "8d5eae73db82e385a85019752841c0efb4e2ca7a8c7123a0de8d84beb85398bc"
+assert (root / "assets/montel-rice-share.png").exists()
+sitemap=(root / "sitemap.xml").read_text()
+assert sitemap.count("<url>") == len(expected)
+assert all(f"<loc>https://montelr.github.io{route}</loc>" in sitemap for route in expected)
+assert "404" not in sitemap
+not_found=Page();not_found.feed((root / "404.html").read_text())
+assert not_found.meta['robots'] == 'noindex, follow' and not_found.h1 == 1 and not_found.main == 1
+assert all(link in not_found.links for link in ('/','/projects/','/contact/'))
+assert "Sitemap: https://montelr.github.io/sitemap.xml" in (root / "robots.txt").read_text()
 assert (root / "Montel_Rice_Resume.pdf").read_bytes().startswith(b"%PDF-")
-print(f"PASS: {len(expected)} routes, {link_count} internal links, heading/landmark/robots checks, targeted privacy checks, two allowlisted professional profile links and four route-specific public example links, and Audio Underlay section navigation")
+print(f"PASS: {len(expected)} routes, {link_count} internal links, heading/landmark/metadata checks, privacy and downloads, approved external links, sitemap and section navigation")

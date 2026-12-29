@@ -4,4 +4,4 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import {getCollection} from 'astro:content';
 const entries=(await getCollection('projects')).sort((a,b)=>a.data.order-b.data.order);
 ---
-<BaseLayout title="Projects"><header class="page-head"><p class="eyebrow">Portfolio</p><h1>Projects</h1><p>Independent work in AI systems, infrastructure, and software reliability.</p></header><div class="card-grid section">{entries.map(entry=><ProjectCard heading="h2" entry={entry}/>)}</div></BaseLayout>
+<BaseLayout title="Projects: Released Software & Engineering" description="Explore Montel Rice's released software and independent engineering projects, with technical evidence and honest scope."><header class="page-head"><p class="eyebrow">Portfolio</p><h1>Projects</h1><p>Independent work in AI systems, infrastructure, and software reliability.</p></header><div class="card-grid section">{entries.map(entry=><ProjectCard heading="h2" entry={entry}/>)}</div></BaseLayout>

@@ -1,0 +1,22 @@
+{
+  "name": "Montel Rice",
+  "role": "IT Support / QA / Systems & Automation",
+  "summary": "Six years of enterprise healthcare IT support. Independent software QA, automation and released web and iOS product work. A.A.S. in Cybersecurity.",
+  "skills": [
+    {"label":"Enterprise IT","text":"ServiceNow, Active Directory, Windows Server, workstation deployment, user provisioning and endpoint troubleshooting."},
+    {"label":"Development & QA","text":"Python, Swift, SQL, Bash, FastAPI, Git, pytest, Playwright, SQLite, PostgreSQL and regression testing."},
+    {"label":"Infrastructure","text":"Ubuntu Server, Docker, TCP/IP, SSH, systemd, monitoring and scheduled backups."}
+  ],
+  "experience": [
+    {"title":"Operating Room Technician","setting":"Hospital clinical operations","dates":"2024–Present","details":["Support daily operating room activities in a fast-paced clinical environment."]},
+    {"title":"IT Support Technician","setting":"Enterprise hospital IT","dates":"2018–2024","details":["Resolved endpoint, software, account and network connectivity issues for clinical and administrative teams.","Tracked service requests in ServiceNow; administered Active Directory accounts and access permissions.","Deployed workstations and peripherals, migrated applications and documented resolutions while following healthcare privacy practices."]}
+  ],
+  "projects": [
+    {"title":"Reseller Batch Ledger","detail":"Released local-first inventory, batch-cost and profit web app; directed historical stale-write regression and revision-guard verification.","href":"https://montelr.github.io/projects/reseller-batch-ledger/"},
+    {"title":"Job Application Tracker","detail":"Released local-first application, interview and follow-up planner; directed explicit backup/restore acceptance.","href":"https://montelr.github.io/projects/job-application-tracker/"},
+    {"title":"Audio Underlay","detail":"Published iOS app; directed later development reliability audit. Six controlled workloads reduced polling iterations 38 → 0; not established in App Store 1.1.","href":"https://montelr.github.io/projects/audio-underlay/"},
+    {"title":"Sentinel Work, Indigo Relay & Project Sentinel","detail":"Independent agent workflow reliability, bounded retrieval and Linux/Docker infrastructure projects.","href":"https://montelr.github.io/projects/"}
+  ],
+  "attribution":"I direct the project goals, architecture and release decisions, and work with AI coding assistants on implementation, debugging, testing and documentation.",
+  "education":"Associate of Applied Science in Cybersecurity, Community College of Baltimore County, 2025. GPA 3.89; Dean’s List (six times); Phi Theta Kappa Honor Society."
+}

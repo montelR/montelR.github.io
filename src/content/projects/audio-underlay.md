@@ -25,6 +25,10 @@ A structured 19-finding audit covers unnecessary work, state consistency, cancel
 
 - Finding #13 (`c716065`, closure `bff4e7d`) serialized entitlement refreshes, preventing obsolete snapshots from overwriting newer access state and reducing nine controlled requests from nine scans to two (78% fewer). The native aggregate passed 165/165 tests across 20 suites; 13 independent tests/probes passed. The finding was owner-closed with StoreKit runtime and listener follow-ups retained.
 
+[View public App Store version 1.1](https://apps.apple.com/us/app/audio-underlay/id6831832229).
+
+<figure class="product-screen phone"><img src="/assets/audio-player.webp" width="637" height="1380" loading="lazy" alt="Published Audio Underlay version 1.1 player screen"/><figcaption>Official public version 1.1 player screen. The later optimization results below concern development source.</figcaption></figure>
+
 [Read the optimization case study](/case-studies/concurrent-audio-optimization/).
 
 ## Scope and contribution

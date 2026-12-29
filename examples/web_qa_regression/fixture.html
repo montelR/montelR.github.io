@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Fictional inventory revision fixture</title><body><main><h1>Fictional inventory revision fixture</h1><p>Invented code and data for browser QA. Not Ledger source.</p><label>Item name <input id="name"></label><label>Notes <input id="notes"></label><label>Stock <input id="stock" type="number"></label><button id="read">Read item</button><button id="refresh">Refresh committed revision</button><button id="save">Save draft</button><p id="status" role="status"></p><pre id="committed"></pre></main><script>
+const mode=new URLSearchParams(location.search).get('mode')==='unsafe'?'unsafe':'guarded';
+const key='fictional-inventory';const initial={revision:7,name:'Older item',notes:'Old note',stock:4};
+const $=id=>document.getElementById(id);
+const get=()=>JSON.parse(localStorage.getItem(key)||JSON.stringify(initial));
+const put=value=>{localStorage.setItem(key,JSON.stringify(value));$('committed').textContent=JSON.stringify(value,null,2)};
+let draftRevision=0,adoptedRevision=0,readToken=0;
+function read(){const v=get();draftRevision=adoptedRevision=v.revision;$('name').value=v.name;$('notes').value=v.notes;$('stock').value=v.stock;put(v);$('status').textContent='Draft loaded at revision '+v.revision}
+function refresh(){const v=get();adoptedRevision=v.revision;if(mode==='guarded'&&v.revision!==draftRevision){$('status').textContent='Draft invalidated by newer committed revision '+v.revision}else{$('status').textContent='Committed revision refreshed to '+v.revision+'; draft values remain'}put(v)}
+function save(){const v=get();const expected=mode==='unsafe'?adoptedRevision:draftRevision;if(mode==='guarded'&&v.revision!==expected){$('status').textContent='Stale draft blocked';put(v);return false}const next={revision:v.revision+1,name:$('name').value,notes:$('notes').value,stock:Number($('stock').value)};put(next);draftRevision=adoptedRevision=next.revision;$('status').textContent='Saved revision '+next.revision;return true}
+// Two captured reads can be completed in either order without a timer race.
+function captureRead(){const token=++readToken,snapshot=get();return ()=>{const current=get();if(mode==='guarded'&&(token!==readToken||snapshot.revision<current.revision)){$('status').textContent='Obsolete read ignored';return false}draftRevision=adoptedRevision=snapshot.revision;$('name').value=snapshot.name;$('notes').value=snapshot.notes;$('stock').value=snapshot.stock;$('status').textContent='Captured read completed';return true}}
+$('read').onclick=read;$('refresh').onclick=refresh;$('save').onclick=save;window.fixture={get,put,read,refresh,save,captureRead};read();
+</script></body></html>
