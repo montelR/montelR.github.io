@@ -1,0 +1,168 @@
+---
+// Case-study-only progressive enhancement. No text or evidence is replaced.
+---
+<script>
+  const article = document.querySelector<HTMLElement>('article.case-story');
+  if (article) {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const headings = [...article.querySelectorAll<HTMLElement>(':scope > h2')];
+    const targets = [...document.querySelectorAll<HTMLElement>(
+      'main .case-quick, main .evidence .metric, main .architecture-diagram > section, ' +
+      'main article.case-story > :is(h2,h3,p,ul,ol,table,blockquote,figure,pre)'
+    )];
+    const seen = new WeakSet<HTMLElement>();
+    let observer: IntersectionObserver | undefined;
+    let current: HTMLElement | undefined;
+    let frame = 0;
+    let previousProgress = -1;
+    let revealGeneration = 0;
+    const isOnScreen = (element: HTMLElement) => {
+      const rect = element.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < innerHeight;
+    };
+    // Use only one observer. Initially visible content and focus targets are
+    // already readable; never animate those on page entry, including deep links.
+    const restartReveal = () => {
+      const generation = ++revealGeneration;
+      observer?.disconnect();
+      for (const element of targets) {
+        element.removeAttribute('data-story-reveal');
+        if (isOnScreen(element)) seen.add(element);
+      }
+      if (!motion.matches || !('IntersectionObserver' in window)) return;
+      observer = new IntersectionObserver(entries => {
+        if (generation !== revealGeneration || !motion.matches) return;
+        for (const entry of entries) {
+          const element = entry.target as HTMLElement;
+          if (!entry.isIntersecting || seen.has(element)) continue;
+          observer?.unobserve(element);
+          seen.add(element);
+          // The effect never moves a focused control or the current link target.
+          if (!element.matches(':focus-within') && !element.querySelector(':target') && !element.matches(':target')) {
+            element.setAttribute('data-story-reveal', '');
+          }
+        }
+      }, {rootMargin: '0px 0px -12px 0px'});
+      for (const element of targets) if (!seen.has(element)) observer.observe(element);
+    };
+    const stopReveal = () => {
+      revealGeneration++;
+      observer?.disconnect();
+      targets.forEach(element => element.removeAttribute('data-story-reveal'));
+    };
+    // The rail follows the current chapter rather than inventing a percentage
+    // read. Measure all headings before writing styles, once per rendered frame.
+    const markChapter = () => {
+      frame = 0;
+      const readingLine = Math.min(innerHeight * .38, 300);
+      const rect = article.getBoundingClientRect();
+      let next: HTMLElement | undefined;
+      let offset = 0;
+      for (const heading of headings) {
+        const bounds = heading.getBoundingClientRect();
+        if (bounds.top > readingLine) break;
+        next = heading;
+        offset = bounds.top - rect.top + bounds.height / 2;
+      }
+      // At the bottom, the final chapter may be unable to reach the reading
+      // line because the document has no more space to scroll.
+      if (headings.length && scrollY > 0 && document.documentElement.scrollHeight - innerHeight - scrollY <= 2) {
+        next = headings[headings.length - 1];
+        const bounds = next.getBoundingClientRect();
+        offset = bounds.top - rect.top + bounds.height / 2;
+      }
+      if (current !== next) {
+        current?.removeAttribute('data-story-current');
+        next?.setAttribute('data-story-current', '');
+        current = next;
+      }
+      const progress = Math.max(0, Math.min(1, offset / Math.max(1, rect.height)));
+      if (Math.abs(progress - previousProgress) > .0001) {
+        article.style.setProperty('--story-progress', String(progress));
+        previousProgress = progress;
+      }
+    };
+    const queueChapter = () => { if (!frame) frame = requestAnimationFrame(markChapter); };
+    const onPageShow = () => { restartReveal(); queueChapter(); };
+    // Waiting for load/pageshow avoids racing the native cross-document
+    // text snapshots. No custom navigation or scroll interception is used.
+    if (document.readyState === 'complete') onPageShow();
+    else addEventListener('pageshow', onPageShow, {once: true});
+    addEventListener('pageshow', event => { if (event.persisted) onPageShow(); });
+    addEventListener('pagehide', () => { stopReveal(); if (frame) cancelAnimationFrame(frame); frame = 0; });
+    addEventListener('scroll', queueChapter, {passive: true});
+    addEventListener('resize', queueChapter, {passive: true});
+    motion.addEventListener('change', restartReveal);
+    // Match animation cancellation to focus and completion without timeouts.
+    article.closest('main')?.addEventListener('animationend', event => {
+      if (event.animationName === 'case-story-entry' && event.target instanceof HTMLElement) {
+        event.target.removeAttribute('data-story-reveal');
+      }
+    });
+    article.closest('main')?.addEventListener('focusin', event => {
+      if (event.target instanceof Element) event.target.closest('[data-story-reveal]')?.removeAttribute('data-story-reveal');
+    });
+  }
+</script>
+<style is:global>
+  article.case-story {
+    --story-gutter: clamp(.95rem, 3vw, 1.8rem);
+    position: relative;
+    max-width: calc(var(--measure) + var(--story-gutter));
+    padding-inline-start: var(--story-gutter);
+    padding-block-start: 1px;
+    border-inline-start: 1px solid var(--line);
+  }
+  article.case-story::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(var(--story-progress, 0));
+    transform-origin: top;
+    transition: transform 240ms cubic-bezier(.2,.7,.3,1);
+    pointer-events: none;
+  }
+  article.case-story > h2 {
+    position: relative;
+    scroll-margin-block-start: 1.5rem;
+  }
+  article.case-story > h2::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--story-gutter) - 5px);
+    top: .58em;
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+    transform: translateY(-50%);
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+    pointer-events: none;
+  }
+  article.case-story > h2[data-story-current]::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--tint);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Start from near-full readability. Unobserved, unsupported, deep-link,
+       and no-JavaScript content never has an initial hidden state. */
+    [data-story-reveal] { animation: case-story-entry 280ms cubic-bezier(.2,.7,.3,1) both; }
+    .evidence .metric:nth-child(2)[data-story-reveal] { animation-delay: 35ms; }
+    .evidence .metric:nth-child(3)[data-story-reveal] { animation-delay: 70ms; }
+    [data-story-reveal]:focus-within { animation: none; }
+    @keyframes case-story-entry {
+      from { opacity: .84; translate: 0 7px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+  @media print {
+    article.case-story { border: none; padding-inline-start: 0; max-width: var(--measure); }
+    article.case-story::before, article.case-story > h2::before { display: none; }
+    [data-story-reveal] { animation: none !important; }
+  }
+</style>

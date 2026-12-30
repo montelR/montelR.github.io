@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusLabel from '../../components/StatusLabel.astro';
 import EvidenceSummary from '../../components/EvidenceSummary.astro';
+import CaseStoryMotion from '../../components/CaseStoryMotion.astro';
 import {getCollection,render} from 'astro:content';
 export async function getStaticPaths(){return (await getCollection('cases')).map(entry=>({params:{id:entry.id},props:{entry}}))}
 const {entry}=Astro.props;const {Content,headings}=await render(entry);
@@ -34,7 +35,7 @@ const diagram=diagrams[entry.id];
   <p id="article-contents-label">On this page</p>
   <ol>{sectionHeadings.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
 </nav>}
-<article class="prose"><Content/>{sectionHeadings.length > 0 && <p class="article-return"><a href="#article-contents">Back to section navigation <span aria-hidden="true">↑</span></a></p>}{!['stale-cross-tab-write','offline-recovery-across-devices'].includes(entry.id) && <p><a href="/projects/">Related projects</a> · <a href="/contact/">Contact me</a></p>}</article></BaseLayout>
+<article class="prose case-story"><Content/>{sectionHeadings.length > 0 && <p class="article-return"><a href="#article-contents">Back to section navigation <span aria-hidden="true">↑</span></a></p>}{!['stale-cross-tab-write','offline-recovery-across-devices'].includes(entry.id) && <p><a href="/projects/">Related projects</a> · <a href="/contact/">Contact me</a></p>}</article><CaseStoryMotion/></BaseLayout>
 <style>
   .article-contents { display: block; max-width: var(--measure); margin: 0 0 2rem; }
   .article-contents p { font-weight: 700; color: var(--ink); margin: 0 0 .5rem; }
