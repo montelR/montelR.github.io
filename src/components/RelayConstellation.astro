@@ -4,22 +4,38 @@ const nodes=[
  ['Bounded request · gateway','Group related, narrowly scoped reads through the gateway.','#a9ddff'],
  ['Verified snapshot','Acquire a fresh snapshot and check the expected revision.','#7fe9ee'],
  ['Targeted evidence','Return the requested content without changing the underlying source.','#a9f0ca']
-];
+ ];
+// The original Blender scene uses this orthographic camera path and these
+// four world-space centers. Project to image percentages at each rendered frame.
+const centers=[[-2.35,.54,.27],[0,0,.43],[2.21,.83,.60],[1.63,-1.88,.23]];
+const positions=Array.from({length:13},(_,i)=>{
+  const t=i/12,theta=(-15+30*t)*Math.PI/180,z=8.6+.3*Math.sin(Math.PI*t)-.04,n=Math.hypot(9,z);
+  const right=[Math.cos(theta),Math.sin(theta),0],up=[-Math.sin(theta)*z/n,Math.cos(theta)*z/n,9/n];
+  return centers.map(([x,y,h])=>[
+    100*(.5+(x*right[0]+y*right[1])/8),
+    100*(.5-(x*up[0]+y*up[1]+(h-.04)*up[2])/(8*760/900))
+  ]);
+});
 ---
-<section class="relay-console" data-relay-constellation aria-labelledby="relay-map-title">
+<section class="relay-console" data-relay-constellation data-node-positions={JSON.stringify(positions)} aria-labelledby="relay-map-title">
   <header class="relay-console-head">
     <div><p class="relay-console-kicker"><i aria-hidden="true"></i> INDIGO RELAY / CONNECTION MAP</p><h2 id="relay-map-title">A network built<br class="relay-break"/> around evidence.</h2></div>
     <p>One gateway, bounded requests and revision-verified evidence. Follow the conceptual route through the workflow.</p>
   </header>
   <div class="relay-console-main">
     <figure class="relay-map">
-      <div class="relay-map-image"><img data-relay-frame src="/assets/relay-constellation/frame-06.webp" width="900" height="760" alt="Holographic 3D constellation connecting four numbered destinations: authorized scope, central gateway, verified snapshot and targeted evidence." loading="lazy" decoding="async"/></div>
+      <div class="relay-map-image"><img data-relay-frame src="/assets/relay-constellation/frame-06.webp" width="900" height="760" alt="Holographic 3D constellation connecting four numbered destinations: authorized scope, central gateway, verified snapshot and targeted evidence." loading="lazy" decoding="async"/>
+        <div class="relay-hotspots" hidden>
+          {nodes.map(([title,,color],i)=><button type="button" class="relay-hotspot" data-relay-node={i} aria-label={`Select ${String(i+1).padStart(2,'0')}: ${title}`} aria-controls={`relay-detail-${i}`} aria-pressed="false" style={`--node-color:${color};--node-x:${positions[6][i][0]}%;--node-y:${positions[6][i][1]}%`}><span aria-hidden="true"></span></button>)}
+        </div>
+      </div>
       <figcaption><span><i aria-hidden="true"></i>Conceptual connection map</span><span>Illustrative routes · not live topology</span></figcaption>
+      <p class="relay-select-hint" hidden><span data-relay-selection role="status">Select a glowing node to explore its route.</span></p>
     </figure>
     <div class="relay-console-notes">
       <p class="relay-console-label">ROUTE INDEX <span>01 — 04</span></p>
       <ol class="relay-nodes" role="list">
-        {nodes.map(([title,detail,color],index)=><li style={'--node-color:'+color}>
+        {nodes.map(([title,detail,color],index)=><li id={`relay-detail-${index}`} data-relay-detail={index} style={'--node-color:'+color}>
           <span class="relay-node-index" aria-hidden="true"><b>{String(index+1).padStart(2,'0')}</b></span>
           <div><strong>{title}</strong><p>{detail}</p></div>
         </li>)}
@@ -39,12 +55,27 @@ const nodes=[
 .relay-map{min-width:0;margin:0;overflow:hidden;border:1px solid #526686;border-radius:17px;background:#04070d;color:#c2d9eb}
 .relay-map-image{width:100%;aspect-ratio:900/760;display:grid;place-items:center;position:relative}
 .relay-map-image img{display:block;width:100%;height:auto}
+.relay-hotspots{position:absolute;inset:0;pointer-events:none}
+.relay-hotspots[hidden],.relay-select-hint[hidden]{display:none}
+.relay-hotspot{position:absolute;left:var(--node-x);top:var(--node-y);transform:translate(-50%,-50%);width:clamp(44px,12%,68px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;color:var(--node-color);display:grid;place-items:center;touch-action:manipulation}
+.relay-hotspot span{width:69%;aspect-ratio:1;border-radius:50%;border:1px solid currentColor;opacity:.14;box-shadow:0 0 10px currentColor;transition:opacity .35s ease,box-shadow .35s ease,transform .45s ease}
+.relay-hotspot:hover span,.relay-hotspot:focus-visible span{opacity:.85;transform:scale(1.08)}
+.relay-hotspot[aria-pressed=true] span{opacity:1;transform:scale(1.12);box-shadow:0 0 12px currentColor,inset 0 0 9px currentColor}
+.relay-hotspot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.relay-select-hint{margin:0;padding:10px 14px;border-top:1px solid #30425a;color:#d7e9fb;font-size:.78rem;line-height:1.45;min-height:3em;display:flex;align-items:center}
+
 .relay-map figcaption{border-top:1px solid #30425a;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#bbcede;font-size:.72rem;line-height:1.45}
 .relay-map figcaption span:first-child{display:flex;align-items:center;gap:.5rem}
 .relay-console-notes{min-width:0}
 .relay-console-label{display:flex;align-items:center;justify-content:space-between;color:#9db8d3;font-size:.71rem;font-weight:750;letter-spacing:.11em;padding-bottom:.75rem;border-bottom:1px solid #33455c;margin:0}
 .relay-nodes{list-style:none;margin:0;padding:0}
-.relay-nodes li{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:11px;padding:clamp(12px,1.4vw,18px) 0;border-bottom:1px solid #314257}
+.relay-nodes li{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:11px;padding:clamp(12px,1.4vw,18px) 9px;border-bottom:1px solid #314257;position:relative;isolation:isolate;border-radius:10px;overflow:hidden;transition:box-shadow .5s ease}
+.relay-nodes li::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(ellipse at 6% 48%,color-mix(in srgb,var(--node-color) 35%,transparent),transparent 68%),radial-gradient(ellipse at 95% 110%,color-mix(in srgb,var(--node-color) 20%,transparent),transparent 65%),linear-gradient(100deg,#13283a,#0e1728);transform:scale(.90);transition:opacity .52s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.relay-nodes li[data-selected=true]::before{opacity:1;transform:scale(1)}
+.relay-nodes li[data-selected=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--node-color) 70%,transparent),0 0 18px color-mix(in srgb,var(--node-color) 16%,transparent)}
+.relay-nodes li[data-selected=true] .relay-node-index{box-shadow:0 0 15px color-mix(in srgb,var(--node-color) 46%,transparent),inset 0 0 10px color-mix(in srgb,var(--node-color) 24%,transparent)}
+@media(prefers-reduced-motion:reduce){.relay-hotspot span,.relay-nodes li,.relay-nodes li::before{transition:none}}
+
 .relay-node-index{width:36px;height:36px;position:relative;display:grid;place-items:center;border:1px solid var(--node-color);border-radius:50%;color:var(--node-color);box-shadow:inset 0 0 10px #99ccff0b}
 .relay-node-index::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid currentColor;opacity:.35}
 .relay-node-index b{font-size:.78rem;font-variant-numeric:tabular-nums}
@@ -62,12 +93,32 @@ const nodes=[
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
     const urls=Array.from({length:13},(_,i)=>'/assets/relay-constellation/frame-'+String(i).padStart(2,'0')+'.webp');
+    const hotspots=[...stage.querySelectorAll<HTMLButtonElement>('[data-relay-node]')];
+    const details=[...stage.querySelectorAll<HTMLElement>('[data-relay-detail]')];
+    const hint=stage.querySelector<HTMLElement>('.relay-select-hint');
+    const status=stage.querySelector<HTMLElement>('[data-relay-selection]');
+    const positions=JSON.parse(stage.dataset.nodePositions||'[]') as number[][][];
+    function place(i:number){
+      hotspots.forEach((node,j)=>{
+        const point=positions[i]?.[j];if(!point)return;
+        node.style.setProperty('--node-x',point[0]+'%');
+        node.style.setProperty('--node-y',point[1]+'%');
+      });
+    }
+    function select(i:number){
+      hotspots.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
+      details.forEach((detail,j)=>detail.dataset.selected=String(i===j));
+      if(status)status.textContent='Selected: '+details[i]?.querySelector('strong')?.textContent+'.';
+    }
+    hotspots.forEach((node,i)=>node.addEventListener('click',()=>select(i)));
+    stage.querySelector<HTMLElement>('.relay-hotspots')?.removeAttribute('hidden');
+    hint?.removeAttribute('hidden');
     const poster=6,decoded=new Map<number,HTMLImageElement>(),inflight=new Set<number>(),failed=new Set<number>();
     let frame=poster,desired=poster,active=false,near=false,queued=0,generation=0,observer:IntersectionObserver|undefined;
     const allowed=()=>!motion.matches&&!network?.saveData&&!document.hidden;
     function reset(){
       generation++;active=false;near=false;observer?.disconnect();observer=undefined;
-      if(queued)cancelAnimationFrame(queued);queued=0;decoded.clear();inflight.clear();failed.clear();frame=poster;desired=poster;picture!.src=urls[poster];
+      if(queued)cancelAnimationFrame(queued);queued=0;decoded.clear();inflight.clear();failed.clear();frame=poster;desired=poster;picture!.src=urls[poster];place(poster);
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
     }
     function trim(){
@@ -83,9 +134,11 @@ const nodes=[
     }
     function update(){
       queued=0;if(!active||!near||!allowed())return;
-      const r=visual!.getBoundingClientRect(),p=Math.max(0,Math.min(1,1.18*(innerHeight-r.top)/(innerHeight+r.height)));
+      const r=visual!.getBoundingClientRect(),top=scrollY+r.top;
+      const start=Math.max(0,top-innerHeight*.85),end=Math.max(start+1,top+r.height-innerHeight*.16);
+      const p=Math.max(0,Math.min(1,(scrollY-start)/(end-start)));
       const target=Math.round(p*(urls.length-1));const direction=target>=desired?1:-1;desired=target;
-      if(target!==frame&&decoded.has(target)){picture!.src=urls[target];frame=target}
+      if(target!==frame&&decoded.has(target)){picture!.src=urls[target];frame=target;place(frame)}
       for(const i of [target,target+direction,target-direction,target+2*direction,target-2*direction])ensure(i);
       trim();
     }

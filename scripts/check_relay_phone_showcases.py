@@ -54,11 +54,32 @@ def main():
                                     # returning to 100% and 0% uses the exact same front asset.
                                     assert len(set(r for r in requests if c['stem'] in r))<36
                                 else:
-                                    pos(.85)
-                                    first=pg.evaluate("""()=>{const r=document.querySelector('.relay-map-image').getBoundingClientRect();return Math.round(12*Math.max(0,Math.min(1,1.18*(innerHeight-r.top)/(innerHeight+r.height))))}""")
-                                    decoded(first);pg.wait_for_timeout(250);assert len(set(r for r in requests if c['stem'] in r))<=8;pos(-.20)
-                                    end=pg.evaluate("""()=>{const r=document.querySelector('.relay-map-image').getBoundingClientRect();return Math.round(12*Math.max(0,Math.min(1,1.18*(innerHeight-r.top)/(innerHeight+r.height))))}""")
-                                    assert end>first;decoded(end);pos(.85);decoded(first);assert len(set(r for r in requests if c['stem'] in r))<=13
+                                    # Follow the same visible scroll range as the device but retain independent selection.
+                                    def orbit(q):
+                                        y=pg.evaluate("""q=>{const r=document.querySelector('.relay-map-image').getBoundingClientRect(),t=scrollY+r.top,a=Math.max(0,t-innerHeight*.85),b=Math.max(a+1,t+r.height-innerHeight*.16),y=a+(b-a)*q;window.scrollTo({top:y,behavior:'instant'});return y}""",q)
+                                        pg.wait_for_function('y=>Math.abs(scrollY-y)<3',arg=y)
+                                        decoded(round(q*12))
+                                    def check_node(i):
+                                        hot=stage.locator('[data-relay-node]').nth(i)
+                                        detail=stage.locator('[data-relay-detail]').nth(i)
+                                        expect(hot).to_have_attribute('aria-pressed','true')
+                                        expect(detail).to_have_attribute('data-selected','true')
+                                        assert stage.locator('[data-relay-node][aria-pressed=true]').count()==1
+                                        assert stage.locator('[data-relay-detail][data-selected=true]').count()==1
+                                        expect(stage.locator('[data-relay-selection]')).to_contain_text(detail.locator('strong').inner_text())
+                                        pg.wait_for_function("""i=>Number(getComputedStyle(document.querySelectorAll('[data-relay-detail]')[i],'::before').opacity)>.95""",arg=i)
+                                    orbit(0);pg.wait_for_timeout(250);assert len(set(r for r in requests if c['stem'] in r))<=8
+                                    orbit(.5)
+                                    for i in range(4):
+                                        hot=stage.locator('[data-relay-node]').nth(i)
+                                        box=hot.bounding_box();assert box['width']>=44 and box['height']>=44
+                                        # Actual coordinates track the rendered frame and remain hit-testable.
+                                        assert hot.evaluate("""e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}""")
+                                        if i==2:hot.focus();pg.keyboard.press('Enter')
+                                        else:hot.click()
+                                        check_node(i)
+                                    orbit(1);check_node(3);orbit(.5);check_node(3);orbit(0);check_node(3)
+                                    assert len(set(r for r in requests if c['stem'] in r))<=13
                                 if a.axe:
                                     pg.add_script_tag(path=str(a.axe));violations=pg.evaluate("s=>axe.run(document.querySelector(s),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})))",c['stage']);assert not violations,violations
                                 pg.emulate_media(reduced_motion='reduce');pg.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches");decoded(c['poster'])
@@ -71,6 +92,14 @@ def main():
                             if mode=='save-data':ctx.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true})")
                             pg=ctx.new_page();req=[];pg.on('request',lambda r:req.append(r.url) if c['stem'] in r.url else None);pg.goto(base+'/projects/'+slug+'/')
                             stage=pg.locator(c['stage']);pg.locator(c['visual']).scroll_into_view_if_needed();image=pg.locator(c['image']);expect(image).to_have_attribute('src',path(c['poster']));pg.wait_for_function('([s,w])=>{const e=document.querySelector(s);return e.complete&&e.naturalWidth===w}',arg=[c['image'],c['size']]);assert len(set(req))==1,req
+                            if slug=='indigo-relay':
+                                if mode=='no-js':
+                                    assert stage.locator('.relay-hotspots').is_hidden()
+                                    assert stage.locator('.relay-nodes li').count()==4
+                                else:
+                                    stage.locator('[data-relay-node]').nth(2).click()
+                                    expect(stage.locator('[data-relay-detail]').nth(2)).to_have_attribute('data-selected','true')
+                                    assert len(set(req))==1
                             ctx.close();results+=1;print('PASS',name,slug,mode,flush=True)
                 finally:browser.close()
         print('TOTAL',results,'contexts')
