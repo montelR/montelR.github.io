@@ -4,7 +4,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
@@ -17,14 +17,16 @@ def check_workflows(page, touch=False):
         box = button.bounding_box()
         assert box['height'] >= 44, (selector,box)
         if touch:
-            button.scroll_into_view_if_needed()
-            box=button.bounding_box()
-            page.touchscreen.tap(box['x']+box['width']/2,box['y']+box['height']/2)
+            if button.get_attribute('aria-disabled')=='true':
+                button.scroll_into_view_if_needed()
+                box=button.bounding_box()
+                page.touchscreen.tap(box['x']+box['width']/2,box['y']+box['height']/2)
+            else: button.tap()
         else: button.press('Enter')
     def value(key, expected):
         assert page.locator('[data-ledger-value="%s"]' % key).inner_text() == expected
     def ledger(sold):
-        assert page.locator('[data-ledger-sold]').inner_text() == str(sold)
+        expect(page.locator('[data-ledger-sold]')).to_have_text(str(sold))
         value('remaining',str(4-sold))
         value('netProceeds',f'${32*sold}.00')
         value('realizedProfit',f'${7*sold}.00')
@@ -32,12 +34,12 @@ def check_workflows(page, touch=False):
         assert page.locator('[data-stock-index][data-sold=true]').count() == sold
     assert page.locator('[data-job-due]').inner_text() == '1'
     activate('[data-job-complete]')
-    assert page.locator('[data-job-due]').inner_text() == '0'
+    expect(page.locator('[data-job-due]')).to_have_text('0')
     assert page.locator('[data-job-complete]').get_attribute('aria-disabled') == 'true'
     assert '3 open applications' in page.locator('[data-job-status]').inner_text()
     # aria-disabled retains focus but repeat input is idempotent.
     activate('[data-job-complete]')
-    assert page.locator('[data-job-due]').inner_text() == '0'
+    expect(page.locator('[data-job-due]')).to_have_text('0')
     if not touch: assert page.locator('[data-job-complete]').evaluate('(el)=>document.activeElement===el')
     activate('[data-job-reset]')
     assert page.locator('[data-job-due]').inner_text() == '1'
@@ -82,6 +84,7 @@ def run(browser, engine, base, axe_path=None):
                     result=page.evaluate("axe.run(document.querySelector('.demo-section'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})))")
                     assert not result,result
                 context.close(); count+=1
+                print(f'PASS {engine} {width}px dark={dark} motion={reduced}',flush=True)
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
     page=context.new_page();page.goto(base+'/evaluation-lab/#product-demos');check_workflows(page,touch=True);context.close(); count+=1
     context=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':740})
