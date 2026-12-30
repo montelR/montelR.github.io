@@ -23,8 +23,9 @@ const engineering:Record<string,{label:string,sub:string,kind:string}> = {
   'sentinel':{label:'Observable infrastructure',sub:'Host · Services · Evidence',kind:'infra'}
 };
 const concept=engineering[id];
+const constellation=!isCase && concept?.kind==='relay';
 ---
-<div class:list={['showcase-visual',isCase?'proof-visual':shot?'product-visual':'concept-visual']} data-art={proof?.motif || concept?.kind || id} data-spotlight>
+<div class:list={['showcase-visual',isCase?'proof-visual':shot?'product-visual':'concept-visual']} data-art={proof?.motif || concept?.kind || id} data-spotlight style={constellation?'min-height:clamp(220px,23vw,282px);background:radial-gradient(ellipse at 50% 40%,transparent 40%,#060b13 100%),url(/assets/relay-constellation/frame-06.webp) center 72% / min(100%,405px) auto no-repeat,#04070d':undefined}>
   <div class="showcase-grain" aria-hidden="true"></div>
   {isCase && proof ? <>
     <div class="proof-motif" aria-hidden="true">
@@ -50,11 +51,10 @@ const concept=engineering[id];
     </div>
     <span class="stage-badge">{id==='audio-underlay'?'Public App Store 1.1':'Published UI · Fictional records'}</span>
   </> : concept && <>
-    <div class="concept-compose" aria-hidden="true">
+    {!constellation && <div class="concept-compose" aria-hidden="true">
       {concept.kind==='workflow' && <svg viewBox="0 0 400 210" fill="none" focusable="false"><g stroke="currentColor" stroke-width="1.5"><rect x="17" y="81" width="100" height="62" rx="11" fill="#263c50"/><rect x="150" y="81" width="100" height="62" rx="11" fill="#2d4355"/><rect x="283" y="81" width="100" height="62" rx="11" fill="#304f59"/><path d="M117 112h33m-8-7 8 7-8 7M250 112h33m-8-7 8 7-8 7"/><path d="M200 81V38h133v43" stroke-dasharray="5 6"/><circle cx="200" cy="38" r="7" fill="#bce5c9"/><path d="m312 111 9 9 19-21" stroke="#bce5c9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#f1f7ff" font-family="system-ui,sans-serif" font-size="13" font-weight="650"><text x="67" y="116" text-anchor="middle">Discover</text><text x="200" y="116" text-anchor="middle">Prepare</text><text x="333" y="163" text-anchor="middle">Review</text></g></svg>}
-      {concept.kind==='relay' && <svg viewBox="0 0 400 210" fill="none" focusable="false"><g stroke="currentColor"><rect x="28" y="45" width="113" height="116" rx="12" fill="#26334e"/><rect x="43" y="30" width="113" height="116" rx="12" fill="#2a3d59"/><rect x="58" y="15" width="113" height="116" rx="12" fill="#354965"/><path d="M83 41h63M83 56h47M83 71h63" stroke-linecap="round" opacity=".7"/><rect x="226" y="58" width="147" height="94" rx="14" fill="#254359" stroke="#a9e2ee" stroke-width="1.5"/><path d="M171 77h55m-9-9 9 9-9 9M226 124h-55m9-9-9 9 9 9" stroke="#a9e2ee" stroke-width="2"/><circle cx="300" cy="105" r="24" stroke="#b5e8ee"/><path d="m288 105 8 9 17-19" stroke="#b5e8ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>}
       {concept.kind==='infra' && <svg viewBox="0 0 400 210" fill="none" focusable="false"><g stroke="currentColor" stroke-width="1.5"><path d="M48 45h136q14 0 14 14v26H34V59q0-14 14-14Z" fill="#35424c"/><rect x="34" y="93" width="164" height="42" rx="7" fill="#313d48"/><rect x="34" y="143" width="164" height="42" rx="7" fill="#2c3944"/><path d="M48 65h70M48 111h70M48 162h70"/><circle cx="172" cy="65" r="4" fill="#b6e8d4"/><circle cx="172" cy="111" r="4" fill="#b6e8d4"/><circle cx="172" cy="162" r="4" fill="#b6e8d4"/><path d="M198 115h39" stroke-dasharray="5 5"/><rect x="237" y="67" width="136" height="100" rx="10" fill="#273b45"/><path d="M249 120h15l8-17 15 34 15-49 17 52 12-20h30" stroke="#b6e8d4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g></svg>}
-    </div>
-    <div class="concept-caption"><strong>{concept.label}</strong><span>{concept.sub}</span><small>Conceptual illustration</small></div>
+    </div>}
+    <div class="concept-caption" style={constellation?'background:linear-gradient(transparent,#060b13e8 45%,#060b13);padding-top:.85rem':undefined}><strong>{concept.label}</strong><span>{concept.sub}</span><small>Conceptual illustration</small></div>
   </>}
 </div>
