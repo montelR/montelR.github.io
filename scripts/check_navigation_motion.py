@@ -31,6 +31,8 @@ addEventListener('pagereveal', e => {
     }));
     report.copyNames = [...document.querySelectorAll('[style*="portfolio-copy-in-"]')]
       .map(element => element.style.getPropertyValue('view-transition-name'));
+    report.sharedNames = [...document.querySelectorAll('[style*="portfolio-project-"]')]
+      .map(element => element.style.getPropertyValue('view-transition-name'));
     const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
     report.visibleCharacters = 0; report.capturedCharacters = 0; report.uncovered = [];
     let node;
@@ -42,7 +44,7 @@ addEventListener('pagereveal', e => {
       if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight ||
           rect.right <= 0 || rect.left >= innerWidth || getComputedStyle(node.parentElement).visibility !== 'visible') continue;
       report.visibleCharacters += value.length;
-      if (node.parentElement.closest('[style*="portfolio-copy-in-"]')) report.capturedCharacters += value.length;
+      if (node.parentElement.closest('[style*="portfolio-copy-in-"], [style*="portfolio-project-"]')) report.capturedCharacters += value.length;
       else report.uncovered.push(value.slice(0, 64));
     }
   }, e => report.error = String(e));
@@ -81,7 +83,7 @@ def inspect(page, route, width, reduced, expect_transition=True):
                 assert any(x['name'] == 'portfolio-copy-out' for x in result['animations']), result
                 assert max(x['duration'] + x['delay'] for x in result['animations'] if x['name'] in ('portfolio-copy-in','portfolio-copy-out')) <= 270, result
             assert page.locator('[style*="portfolio-copy-"]').count() == 0
-        assert page.locator('[style*="portfolio-copy-"]').count() == 0
+        assert page.locator('[style*="portfolio-copy-"], [style*="portfolio-project-"]').count() == 0
     else:
         # Browser-direct navigation should have no transition.
         result = page.evaluate("window.__navMotion")

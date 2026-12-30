@@ -4,7 +4,7 @@ const { entry, section='projects', heading='h3' }=Astro.props;
 const Heading=heading;
 const { title,summary,category,status,stack }=entry.data;
 ---
-<article class="card">
+<article class="card" data-project-transition={section === "projects" ? entry.id : undefined}>
   <p class="eyebrow">{category}</p>
   <Heading class="card-title"><a href={`/${section}/${entry.id}/`}>{title}<span aria-hidden="true"> →</span></a></Heading>
   <p>{summary}</p>

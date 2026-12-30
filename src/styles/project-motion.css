@@ -1,0 +1,37 @@
+/* Native card-to-detail expansion. The same project key is named only for
+   matching document navigations; ordinary links remain the fallback. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (view-transition-class: portfolio-project) and selector(::view-transition-new(.portfolio-project)) {
+    ::view-transition-group(.portfolio-project) {
+      animation-duration: 320ms;
+      animation-timing-function: cubic-bezier(.22,1,.36,1);
+      z-index: 2;
+    }
+    /* The expanding surface must cover neighboring fading text snapshots.
+       Keep the anchored global header and tab indicator above the card. */
+    ::view-transition-group(portfolio-header) { z-index: 3; }
+    ::view-transition-group(portfolio-indicator) { z-index: 4; }
+    ::view-transition-image-pair(.portfolio-project) {
+      isolation: isolate;
+      background: var(--bg);
+      border-radius: 1rem;
+      overflow: clip;
+    }
+    ::view-transition-old(.portfolio-project) {
+      animation: portfolio-project-out 105ms ease-in both;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-new(.portfolio-project) {
+      animation: portfolio-project-in 205ms ease-out 90ms both;
+      mix-blend-mode: normal;
+    }
+  }
+}
+@keyframes portfolio-project-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes portfolio-project-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
