@@ -60,6 +60,29 @@ slab('Metal enclosure',1.44,3.04,.198,-.077,.09,rim,.029)
 slab('Front polished rim',1.425,3.025,.195,-.098,-.055,edge,.012)
 slab('Black cover glass edge',1.39,2.99,.18,-.111,-.096,bezel,.008)
 slab('Published player artwork',1.306,1.306*1380/637,.128,-.117,-.113,screen,uv=True)
+# A fully modeled back is required for genuine vertical-axis rotation.
+backmat=mat('Satin graphite rear cover',(.075,.085,.115),.30,.34)
+camera_bump=mat('Rear camera island',(.115,.135,.18),.55,.26)
+lensglass=mat('Optical black glass',(.012,.024,.042),.25,.11)
+slab('Satin rear panel',1.392,2.988,.174,.083,.114,backmat,.009)
+island=slab('Illustrative rear camera island',.49,.58,.11,.105,.154,camera_bump,.018)
+island.location.x=.365;island.location.z=1.105
+def rear_cylinder(name,x,z,y,r,depth,material):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=depth,location=(x,y,z),rotation=(math.pi/2,0,0))
+    o=bpy.context.object;o.name=name;o.parent=root;o.data.materials.append(material)
+    mod=o.modifiers.new('Lens edge finish','BEVEL');mod.width=.008;mod.segments=3;o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+    return o
+for x,z in [(.365,1.245),(.365,.976)]:
+    rear_cylinder('Polished camera surround',x,z,.159,.133,.044,edge)
+    rear_cylinder('Rear optical disc',x,z,.184,.104,.015,lensglass)
+rear_cylinder('Illustrative flash',.515,1.105,.162,.032,.017,mat('Flash glass',(.60,.66,.74),.15,.22))
+# A subtle original audio-wave inlay, rather than a copied manufacturer mark.
+wave=bpy.data.curves.new('Rear wave inlay','CURVE');wave.dimensions='3D';wave.bevel_depth=.008;wave.bevel_resolution=3
+sp=wave.splines.new('POLY');pts=[(-.19,0),(-.12,0),(-.09,.08),(-.04,-.1),(0,.15),(.04,-.1),(.09,.08),(.12,0),(.19,0)]
+sp.points.add(len(pts)-1)
+for p,(x,z) in zip(sp.points,pts):p.co=(x,.116,z,1)
+wo=bpy.data.objects.new('Original audio mark',wave);scene.collection.objects.link(wo);wo.parent=root;wo.data.materials.append(edge)
+
 def side(name,x,z,h):
     bpy.ops.mesh.primitive_cube_add(size=1,location=(x,.008,z));o=bpy.context.object;o.name=name;o.parent=root
     o.scale=(.045,.07,h);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
@@ -73,12 +96,13 @@ area('Large softbox',(-3,-4,5),5,400,(.82,.91,1))
 area('Cyan edge',(-3,1.5,1),3,340,(.29,.76,1))
 area('Magenta rim',(3,1,1.5),3,420,(.78,.37,1))
 area('White reflection strip',(4,-3,1),2,250,(1,.97,.91))
+area('Rear softbox',(0,4,4),4,260,(.86,.91,1))
 cam=bpy.data.objects.new('Product camera',bpy.data.cameras.new('Product camera'));scene.collection.objects.link(cam)
 cam.location=(0,-10,.15);aim(cam,(0,0,0));cam.data.type='ORTHO';cam.data.ortho_scale=3.8;scene.camera=cam
-angles=list(range(-18,19,3))
-indices=[0] if args.preview else range(len(angles))
+angles=list(range(0,360,10))
+indices=[0,9,18,27] if args.preview else range(len(angles))
 for i in indices:
-    angle=angles[i];root.rotation_euler=(math.radians(1.8),math.radians(-4+8*i/12),math.radians(angle));root.location.z=0.005
+    angle=angles[i];root.rotation_euler=(math.radians(1.8),math.radians(-3.5),math.radians(angle));root.location.z=0.005
     scene.render.filepath=str(out/f'frame-{i:02d}.png')
     bpy.ops.render.render(write_still=True)
 if not args.preview:

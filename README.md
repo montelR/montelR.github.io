@@ -4,7 +4,7 @@ Static Astro portfolio for IT support, software QA and automation work. It separ
 
 [Portfolio design rationale](docs/PORTFOLIO_DESIGN_RATIONALE.md) records the owner’s design goals, source-backed hiring guidance, visual system and verification criteria.
 
-[Blender product showcase](docs/BLENDER_PRODUCT_SHOWCASE.md) documents the Audio Underlay device render, source model, web-optimized frame sequence and browser acceptance. [Blender architecture showcases](docs/BLENDER_ARCHITECTURE_SHOWCASES.md) covers the two original conceptual exploded diagrams and their verified web interactions.
+[Blender product showcase](docs/BLENDER_PRODUCT_SHOWCASE.md) documents the Audio Underlay device render, source model, web-optimized frame sequence and browser acceptance. [Blender architecture showcases](docs/BLENDER_ARCHITECTURE_SHOWCASES.md) documents the original exploded diagrams and their historical verification. [Current Relay constellation and 360-degree turntable](docs/BLENDER_RELAY_CONSTELLATION_AND_TURNTABLE.md) records the owner-directed revisions, current sources and acceptance.
 
 ## Build and verify
 

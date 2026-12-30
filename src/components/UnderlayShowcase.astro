@@ -18,9 +18,9 @@ const poster='/assets/underlay-device/frame-00.webp';
       <path d="M34 301h29l8-9 10 18 13-32 14 47 16-73 16 61 8-19h291" stroke="#dcabff" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div class="underlay-device">
-      <img data-underlay-frame src={poster} width="720" height="820" loading="lazy" decoding="async" alt="Original graphite 3D phone mockup displaying the published Audio Underlay 1.1 player"/>
+      <img data-underlay-frame src={poster} width="720" height="820" loading="lazy" decoding="async" alt="Original graphite 3D turntable of a phone; the front displays the published Audio Underlay 1.1 player"/>
     </div>
-    <figcaption>Studio-rendered device · official app screen</figcaption>
+    <figcaption>360° studio turntable · official app screen</figcaption>
   </figure>
 </section>
 
@@ -61,57 +61,65 @@ const poster='/assets/underlay-device/frame-00.webp';
 </style>
 
 <script>
-  // Optional pre-rendered turntable: never run a WebGL loop or intercept scrolling.
-  const stage = document.querySelector<HTMLElement>('[data-underlay-showcase]');
-  const picture = stage?.querySelector<HTMLImageElement>('[data-underlay-frame]');
-  if (stage && picture) {
-    const media=matchMedia('(prefers-reduced-motion: reduce)');
-    const network=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
-    const sequence=Array.from({length:13},(_,i)=>'/assets/underlay-device/frame-'+String(i).padStart(2,'0')+'.webp');
-    const images=new Map<number,HTMLImageElement>();
-    let observer:IntersectionObserver|undefined, visible=false, pending=0, frame=0, generation=0, active=false, loading=false;
-    const allowed=()=>!media.matches && !network?.saveData && !document.hidden;
+  // True 360° turntable: draw decoded original Blender views only as needed.
+  const stage=document.querySelector<HTMLElement>('[data-underlay-showcase]');
+  const picture=stage?.querySelector<HTMLImageElement>('[data-underlay-frame]');
+  const visual=stage?.querySelector<HTMLElement>('.underlay-device');
+  if(stage&&picture&&visual){
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
+    const count=36;
+    const urls=Array.from({length:count},(_,i)=>'/assets/underlay-device/frame-'+String(i).padStart(2,'0')+'.webp');
+    const decoded=new Map<number,HTMLImageElement>(),inflight=new Set<number>(),failed=new Set<number>();
+    let observer:IntersectionObserver|undefined,visible=false,active=false,queued=0,generation=0,frame=0,desired=0,priorProgress=0;
+    const wrap=(i:number)=>(i+count)%count;
+    const allowed=()=>!motion.matches&&!network?.saveData&&!document.hidden;
+    const dist=(i:number,j:number)=>Math.min(Math.abs(i-j),count-Math.abs(i-j));
     function reset(){
-      generation++; visible=false; active=false; loading=false; observer?.disconnect(); observer=undefined;
-      if(pending)cancelAnimationFrame(pending); pending=0;
-      window.removeEventListener('scroll',schedule);
-      window.removeEventListener('resize',schedule);
-      images.clear();frame=0;picture!.src=sequence[0];
+      generation++;visible=false;active=false;observer?.disconnect();observer=undefined;
+      if(queued)cancelAnimationFrame(queued);queued=0;
+      decoded.clear();inflight.clear();failed.clear();frame=0;desired=0;priorProgress=0;picture!.src=urls[0];
+      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
+    }
+    function trim(){
+      // At most eight retained decoded views; preserve the displayed and target frames.
+      if(decoded.size<=8)return;
+      const evict=[...decoded.keys()].filter(i=>i!==frame&&i!==desired).sort((a,b)=>dist(b,desired)-dist(a,desired));
+      while(decoded.size>8&&evict.length)decoded.delete(evict.shift()!);
+    }
+    function ensure(index:number){
+      if(!active||!visible||!allowed()||decoded.has(index)||inflight.has(index)||failed.has(index)||inflight.size>=3)return;
+      const ticket=generation;
+      inflight.add(index);const img=new Image();img.src=urls[index];
+      img.decode().then(()=>{if(ticket!==generation)return;decoded.set(index,img);trim()})
+        .catch(()=>{if(ticket===generation)failed.add(index)})
+        .finally(()=>{if(ticket!==generation)return;inflight.delete(index);schedule()});
     }
     function update(){
-      pending=0;if(!active||!visible||!allowed())return;
-      const rect=stage!.querySelector('.underlay-device')!.getBoundingClientRect();
-      // Progress through the viewport rather than forcing a sticky scroll section.
-      const progress=Math.max(0,Math.min(1,(innerHeight-rect.top)/(innerHeight+rect.height)));
-      const target=Math.round(progress*(sequence.length-1));
-      if(target!==frame&&images.has(target)){frame=target;picture!.src=sequence[target]}
+      queued=0;if(!active||!visible||!allowed())return;
+      const r=visual!.getBoundingClientRect(),top=scrollY+r.top;
+      // Start at the first visible scroll position. Complete the turn before the
+      // lower edge exits the viewport, including when the artwork starts above the fold.
+      const start=Math.max(0,top-innerHeight*.85);
+      const end=Math.max(start+1,top+r.height-innerHeight*.16);
+      const progress=Math.max(0,Math.min(1,(scrollY-start)/(end-start)));
+      const direction=progress>=priorProgress?1:-1;priorProgress=progress;
+      const target=wrap(Math.round(progress*count));desired=target;
+      if(target!==frame&&decoded.has(target)){picture!.src=urls[target];frame=target}
+      for(const index of [target,wrap(target+direction),wrap(target-direction),wrap(target+2*direction),wrap(target-2*direction)])ensure(index);
+      trim();
     }
-    function schedule(){if(active&&visible&&allowed()&&!pending)pending=requestAnimationFrame(update)}
+    function schedule(){if(active&&visible&&allowed()&&!queued)queued=requestAnimationFrame(update)}
     function start(){
       reset();if(!allowed()||!('IntersectionObserver' in window))return;
-      active=true;const ticket=generation;
-      observer=new IntersectionObserver(entries=>{
+      active=true;observer=new IntersectionObserver(entries=>{
         visible=entries.some(e=>e.isIntersecting);
-        if(!visible){if(pending)cancelAnimationFrame(pending);pending=0;return}
-        if(!loading){ loading=true;
-          // Decode once near the viewport; failures keep the previous valid image.
-          sequence.forEach((url,index)=>{
-            const img=new Image();img.src=url;img.decode().then(()=>{
-              if(ticket!==generation)return;
-              images.set(index,img);schedule();
-            }).catch(()=>{});
-          });
-        }
-        schedule();
-      },{rootMargin:'120px 0px'});
-      observer.observe(stage!.querySelector('.underlay-device')!);
-      window.addEventListener('scroll',schedule,{passive:true});
-      window.addEventListener('resize',schedule,{passive:true});
+        if(!visible){if(queued)cancelAnimationFrame(queued);queued=0;return}schedule();
+      },{rootMargin:'140px 0px'});
+      observer.observe(visual!);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
     }
-    media.addEventListener('change',start);
+    motion.addEventListener('change',start);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else start()});
-    window.addEventListener('pagehide',reset);
-    window.addEventListener('pageshow',e=>{if(e.persisted)start()});
-    start();
+    window.addEventListener('pagehide',reset);window.addEventListener('pageshow',e=>{if(e.persisted)start()});start();
   }
 </script>

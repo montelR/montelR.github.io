@@ -1,5 +1,7 @@
 # Blender product presentation — Audio Underlay
 
+> Current revision: the original 13-angle oscillation documented below was replaced with the full 360-degree turntable. See [current Blender refinement](BLENDER_RELAY_CONSTELLATION_AND_TURNTABLE.md). The earlier verification is historical.
+
 ## Purpose
 
 The portfolio itself demonstrates design and engineering craft. This experiment adds an original studio-rendered graphite phone to the Audio Underlay project detail page, using the existing public version 1.1 screenshot (`public/assets/audio-player.webp`) as the screen texture. The model is illustrative, not a specific device CAD model or a physical-device test. The original screenshot and the existing engineering evidence remain unchanged.

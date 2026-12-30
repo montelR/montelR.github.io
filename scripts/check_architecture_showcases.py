@@ -1,4 +1,4 @@
-"""Local acceptance for the two conceptual exploded Blender diagrams."""
+"""Local acceptance for the Sentinel Work conceptual exploded Blender diagram."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -7,7 +7,6 @@ from playwright.sync_api import sync_playwright,expect
 import argparse,re
 ROOT=Path(__file__).resolve().parents[1]
 PAGES={
- 'indigo-relay':(['Authorized scope','Bounded request','Verified snapshot','Targeted evidence'],'/case-studies/bounded-retrieval/'),
  'sentinel-work':(['Browser state','Verified inputs','Human review','Evidence and outcome'],'/case-studies/agent-session-reliability/')
 }
 class Quiet(SimpleHTTPRequestHandler):
@@ -79,4 +78,3 @@ def main():
         print('TOTAL',results,'contexts')
     finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()
-
