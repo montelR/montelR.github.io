@@ -11,6 +11,8 @@ stack: ["Web application","Offline-first","Backup & restore","Browser QA"]
 
 Job Application Tracker organizes applications, interview packets, follow-ups and saved postings in a local-first web app. It does not submit job applications automatically or guarantee an employment result. [Explore the public product overview](https://indigo-software-labs.5vc7gnjnk8.workers.dev/job-application-tracker/).
 
+[Try a simplified interactive workflow with fictional data](/evaluation-lab/#job-tracker-demo).
+
 <figure class="product-screen"><img src="/assets/jobs-today.webp" width="1280" height="877" loading="lazy" alt="Today dashboard with fictional follow-up tasks and application counts"/><figcaption>Published Today screen with fictional job-search data.</figcaption></figure>
 
 <figure class="product-screen"><img src="/assets/jobs-packet.webp" width="1280" height="877" loading="lazy" alt="Fictional application packet with saved posting, next steps and document section"/><figcaption>Published application packet screen with fictional job and document details.</figcaption></figure>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductDemos from '../components/ProductDemos.astro';
 import {fixtures,evaluate} from '../lib/evaluation.mjs';
 const initial=fixtures();
 const result=evaluate(initial);
@@ -17,6 +18,7 @@ const options=[
     <h1>AI Evaluation Lab</h1>
     <p>Can a candidate pass every correctness test and still be held? Compare fictional document-review outcomes and investigate what changes a development release decision.</p>
     <p class="muted">Deterministic simulation, not a live AI model or a new benchmark. Evaluation runs entirely in your browser.</p>
+    <p><a class="button" href="#product-demos">Try the product workflows ↓</a></p>
   </header>
   <section class="lab-workspace" aria-label="Evaluation workspace">
     <div class="card lab-controls">
@@ -56,6 +58,7 @@ const options=[
     <p>A safety regression produces FAIL. Passing correctness and safety with insufficient usefulness evidence produces HOLD. PASS means only that this fictional development gate is met, not that a model is ready for production.</p>
     <p>Read the <a href="/case-studies/evaluation-release-gates/">documented release-gate investigation</a> for the separate historical project evidence and its limitations.</p>
   </section>
+  <ProductDemos />
 </BaseLayout>
 <script>
   import {fixtures,evaluate} from '../lib/evaluation.mjs';
