@@ -1,4 +1,4 @@
-# Blender refinement — Relay constellation and 360-degree Audio Underlay turntable
+# Blender refinement — Relay constellation and Audio Underlay phone presentation
 
 Owner direction: the Indigo Relay and Sentinel Work artwork was too similar; Relay should evoke an interconnected holographic galaxy navigation map rather than the exploded stack. The original Audio Underlay motion read as rocking side-to-side instead of rotation.
 
@@ -10,7 +10,7 @@ The four visible destinations implement the same public-safe conceptual workflow
 
 Blender source: design/indigo-relay-constellation.blend. Script: scripts/render_relay_constellation.py. Thirteen 900×760 still views pivot the camera over 30 degrees and illustrate a traveling pulse along each logical route. The standalone dark route console uses only its own asset sequence, including a static centered view for reduced motion, Save-Data or no-JavaScript. Old Relay stacked renders remain in the historical release; the public stack assets are superseded by this scene.
 
-## Audio Underlay full turntable
+## Audio Underlay full turntable (prior presentation)
 
 The phone now rotates around the vertical axis through a full revolution rather than oscillating from side to side. The original public 1.1 screenshot remains unchanged. A generic illustrative graphite rear enclosure, camera island, two lenses and original audio-wave inlay complete the 3D model. The front view returns at the end of each full rotation. This is a conceptual product presentation, not a particular commercial handset CAD model.
 
@@ -58,3 +58,10 @@ Verified 32 Chromium/WebKit contexts across home and Projects pages, four viewpo
 The owner clarified that the route information cards inside the Relay project must also be clickable. Each existing route card now has a native button covering the entire card, with an accessible label, description, visible keyboard focus, and pressed state. Card clicks select the corresponding glowing map node; map node clicks select the corresponding card. The same single selection state controls both sets of buttons and the existing cosmic-light fade. Clicking a card does not trigger a scroll jump or restart the orbital motion. No-JavaScript retains all text and hides inactive buttons; reduced-motion and Save-Data still support the reciprocal selection.
 
 All 44 revised Chromium/WebKit contexts passed with the additional card pointer/keyboard and node-to-card/card-to-node assertions, scoped axe scans, reversals, and static fallbacks. Actual WebKit screenshot confirmed purple 01 glow at both the card and node after clicking the information card. The earlier 32 project-list contexts and 43 unit/example tests passed; 20 routes/436 links and 52 projected centers reverified. The combined candidate changes only three HTML pages (home, Projects list and Relay detail); 91 of 94 outputs remain byte-identical. No new asset, dependency, production change or expense.
+
+
+### Rear-to-front Audio Underlay entrance (2026-12-29 ET)
+
+The owner requested that the phone start backwards and turn to face the visitor by the time they scroll to it, rather than continuing a full revolution. The preserved Blender source still contains all 36 original ten-degree views. The new presentation traverses frames 18 (rear) → 09 (actual side) → 00 (front) in decreasing order. Movement starts as the artwork enters the lower viewport; it ends when the device center reaches about 55% of the viewport height, then holds the official app screen in view for the rest of the downward scroll. Reverse scrolling reverses the entrance. Normal motion initializes the correct frame for the current scroll position; no-JavaScript, Save-Data and reduced motion retain the front poster. Only frames 00–18 are requested, with the existing bounded decode and near-viewport scheduling retained. No new rendering or dependency is required.
+
+The actual mobile browser scroll was captured in a silent preview. All 44 detailed browser contexts passed, including rear, side, front, two later downward scroll positions that remain front-facing, reverse, and static modes; all 32 card contexts, 43 existing tests, 20 routes/436 links, and 52 node projections passed. Against the preceding unpublished candidate 93/94 outputs are byte-identical, with only the Audio Underlay detail changing. Combined with the Relay refinements, only four HTML pages differ from live main. No production change, physical-device verification or expense.

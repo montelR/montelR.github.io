@@ -1,4 +1,4 @@
-"""Acceptance for the original Relay constellation and 360-degree Audio Underlay turntable."""
+"""Acceptance for the original Relay constellation and rear-to-front Audio Underlay reveal."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -40,19 +40,20 @@ def main():
                                     if w<=760:assert notes['y']>=art['y']+art['height']-1
                                     else:assert notes['x']>=art['x']+art['width']-1
                                 def pos(amount):
-                                    y=pg.evaluate("""([sel,q,phone])=>{const r=document.querySelector(sel).getBoundingClientRect();const t=scrollY+r.top;const start=Math.max(0,t-innerHeight*.85);const end=Math.max(start+1,t+r.height-innerHeight*.16);const y=phone?start+(end-start)*q:Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,t-innerHeight*q));window.scrollTo({top:y,behavior:'instant'});return y}""",[c['visual'],amount,slug=='audio-underlay'])
+                                    y=pg.evaluate("""([sel,q,phone])=>{const r=document.querySelector(sel).getBoundingClientRect();const t=scrollY+r.top;const start=Math.max(0,t-innerHeight*.85);const end=Math.max(start+1,t+r.height/2-innerHeight*.55);const y=phone?start+(end-start)*q:Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,t-innerHeight*q));window.scrollTo({top:y,behavior:'instant'});return y}""",[c['visual'],amount,slug=='audio-underlay'])
                                     pg.wait_for_function('y=>Math.abs(scrollY-y)<3',arg=y,timeout=5000)
                                 def decoded(i):
                                     expect(image).to_have_attribute('src',path(i),timeout=12000)
                                     pg.wait_for_function('([s,w])=>{const e=document.querySelector(s);return e.complete&&e.naturalWidth===w}',arg=[c['image'],c['size']],timeout=12000)
                                 if slug=='audio-underlay':
-                                    pos(0);decoded(0);pg.wait_for_timeout(250)
+                                    pos(0);decoded(18);pg.wait_for_timeout(250)
                                     assert len(set(r for r in requests if c['stem'] in r))<=6,requests
-                                    for q,i in [(.25,9),(.5,18),(.75,27),(1,0),(.5,18),(0,0)]:
+                                    for q,i in [(1/3,12),(.5,9),(2/3,6),(1,0),(1.3,0),(1.75,0),(1,0),(.5,9),(0,18)]:
                                         pos(q);decoded(i)
-                                    # Quarter/half/three-quarter positions show actual side, rear, other side;
-                                    # returning to 100% and 0% uses the exact same front asset.
-                                    assert len(set(r for r in requests if c['stem'] in r))<36
+                                    # The real rear, side and front frames are visible; the
+                                    # screen stays forward after reaching the viewport center.
+                                    assert all(int(r.split('frame-')[-1].split('.')[0])<=18 for r in requests if c['stem'] in r)
+                                    assert len(set(r for r in requests if c['stem'] in r))<=19
                                 else:
                                     # Follow the same visible scroll range as the device but retain independent selection.
                                     def orbit(q):
