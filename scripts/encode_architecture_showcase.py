@@ -1,9 +1,9 @@
-"""Convert 18 RGBA architecture renders into compressed WebP frames."""
+"""Convert the current Sentinel Work RGBA architecture renders into compressed WebP frames."""
 import sys
 from pathlib import Path
 from PIL import Image
 source=Path(sys.argv[1]);root=Path(__file__).resolve().parents[1]/'public/assets/architecture'
-for name in ('indigo-relay','sentinel-work'):
+for name in ('sentinel-work',):
     dest=root/name;dest.mkdir(parents=True,exist_ok=True);total=0
     for i in range(9):
         with Image.open(source/name/f'frame-{i:02d}.png') as im:

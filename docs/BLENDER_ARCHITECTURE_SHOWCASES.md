@@ -1,5 +1,7 @@
 # Blender architecture showcases — Indigo Relay and Sentinel Work
 
+> Current revision: the Indigo Relay stack documented below was superseded by the [holographic constellation map](BLENDER_RELAY_CONSTELLATION_AND_TURNTABLE.md). Sentinel Work retains its original stack. The original two-project evidence remains historical; the current architecture encoder outputs Sentinel Work only.
+
 Updated: 2026-12-29 ET | Status: local design and verification candidate
 
 ## Purpose

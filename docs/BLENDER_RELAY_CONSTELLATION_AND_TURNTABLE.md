@@ -1,0 +1,42 @@
+# Blender refinement — Relay constellation and 360-degree Audio Underlay turntable
+
+Owner direction: the Indigo Relay and Sentinel Work artwork was too similar; Relay should evoke an interconnected holographic galaxy navigation map rather than the exploded stack. The original Audio Underlay motion read as rocking side-to-side instead of rotation.
+
+## Indigo Relay constellation
+
+Original 3D orbital constellation designed and rendered in Blender, inspired by the general holographic navigation aesthetic of the Normandy galaxy map in Mass Effect. Reference for visual vocabulary only: [Mass Effect Legendary Edition review](https://www.qualbert.com/reviews/mass-effect-1-legendary-edition-pc-review/) and [Normandy bridge projection reference](https://www.senscritique.com/jeuvideo/Mass_Effect/134618). No game screenshots, meshes, textures, logo, UI, music, or proprietary assets are embedded in the website or scene.
+
+The four visible destinations implement the same public-safe conceptual workflow already described by the existing project/case study: authorized scope → bounded request through gateway → fresh revision-verified snapshot → targeted evidence. Orbital rings, stars and moving pulses are explanatory visual art, not telemetry, infrastructure topology or physical network links. The accessible HTML route index provides the actual meaning. Sentinel Work retains its distinctive vertical stack.
+
+Blender source: design/indigo-relay-constellation.blend. Script: scripts/render_relay_constellation.py. Thirteen 900×760 still views pivot the camera over 30 degrees and illustrate a traveling pulse along each logical route. The standalone dark route console uses only its own asset sequence, including a static centered view for reduced motion, Save-Data or no-JavaScript. Old Relay stacked renders remain in the historical release; the public stack assets are superseded by this scene.
+
+## Audio Underlay full turntable
+
+The phone now rotates around the vertical axis through a full revolution rather than oscillating from side to side. The original public 1.1 screenshot remains unchanged. A generic illustrative graphite rear enclosure, camera island, two lenses and original audio-wave inlay complete the 3D model. The front view returns at the end of each full rotation. This is a conceptual product presentation, not a particular commercial handset CAD model.
+
+Blender source: design/audio-underlay-device.blend. Script: scripts/render_underlay_device.py. Thirty-six 720×820 transparent views are separated by ten degrees. Frame zero is both front and final orientation; no duplicate 360° frame.
+
+For mobile performance, the sequence requests the current view and nearest neighbors, with at most eight retained decoded image references and at most three in-flight decodes. No continuous offscreen render loop or import of an interactive 3D engine. Scroll direction is reversible, with the full turn completed while the device is still partly visible. Motion-disabled and no-JS visitors see the front screen.
+
+## Reproduction
+
+Use Blender 4.5 LTS and the asset preparation encoders from repository root:
+
+    blender -b -t 6 --python scripts/render_relay_constellation.py -- --output /path/to/relay-frames
+    python scripts/encode_relay_constellation.py /path/to/relay-frames
+    blender -b -t 6 --python scripts/render_underlay_device.py -- --output /path/to/phone-frames
+    python scripts/encode_underlay_device.py /path/to/phone-frames
+
+The Pillow asset encoders do not run in the website. Existing static Astro architecture and unrelated page behavior remain intact.
+
+## Acceptance
+
+Inspect front, profile, rear and return-to-front renders; compare orbital art across camera views. Verify actual scroll positions including 90°, 180°, 270°, 360° and reverse, and test the static fallback, route isolation, layout, accessibility and live-file preservation. Browser viewports do not constitute physical-device testing. Publication remains subject to owner approval.
+
+### Verified revision (2026-12-29 ET)
+
+- Relay: 13 compressed views, 943,578 bytes total, 73,036-byte centered poster. Phone: 36 transparent views, 535,020 bytes total, 23,648-byte front poster. Both use on-demand neighboring frames instead of requiring a full upfront transfer; Relay retains up to seven decoded references, phone eight, both up to three concurrent image decodes.
+- The phone source renders show the front, both physical side profiles and complete rear. Browser scroll at 0%, 25%, 50%, 75%, and 100% verified frame 00, 09, 18, 27, and 00 respectively, then reverse to 18 and 00. No automatic loop; no extra button or scroll hijacking.
+- All 44 revised Chromium/WebKit contexts passed: 32 viewport/theme/geometry/actual scroll/fallback-transition/scoped axe checks and 12 static-mode contexts. The unchanged Sentinel Work animation passed 22 additional browser contexts. Full baseline suite 43 tests, 20 routes and 436 links passed.
+- Compared with the prior 67-file live build, 43 outputs remain byte-identical, 9 obsolete Relay stack frames were removed, 13 phone frames replaced, two project HTML outputs changed, and 36 new files added. The previous Relay artwork remains preserved in the prior Git revision and editable scene. Sentinel Work is unchanged.
+- Visual review: corrected overly bright starfield and displaced labels; inspected map extrema and all phone-quarter render orientations, and 390/1440 browser screenshots. No production change, no paid services, no Codex usage; no physical device acceptance.

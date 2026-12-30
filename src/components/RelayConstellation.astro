@@ -1,0 +1,106 @@
+---
+const nodes=[
+ ['Authorized scope','Constrain the request to approved sources and targets.','#c7a2ff'],
+ ['Bounded request · gateway','Group related, narrowly scoped reads through the gateway.','#a9ddff'],
+ ['Verified snapshot','Acquire a fresh snapshot and check the expected revision.','#7fe9ee'],
+ ['Targeted evidence','Return the requested content without changing the underlying source.','#a9f0ca']
+];
+---
+<section class="relay-console" data-relay-constellation aria-labelledby="relay-map-title">
+  <header class="relay-console-head">
+    <div><p class="relay-console-kicker"><i aria-hidden="true"></i> INDIGO RELAY / CONNECTION MAP</p><h2 id="relay-map-title">A network built<br class="relay-break"/> around evidence.</h2></div>
+    <p>One gateway, bounded requests and revision-verified evidence. Follow the conceptual route through the workflow.</p>
+  </header>
+  <div class="relay-console-main">
+    <figure class="relay-map">
+      <div class="relay-map-image"><img data-relay-frame src="/assets/relay-constellation/frame-06.webp" width="900" height="760" alt="Holographic 3D constellation connecting four numbered destinations: authorized scope, central gateway, verified snapshot and targeted evidence." loading="lazy" decoding="async"/></div>
+      <figcaption><span><i aria-hidden="true"></i>Conceptual connection map</span><span>Illustrative routes · not live topology</span></figcaption>
+    </figure>
+    <div class="relay-console-notes">
+      <p class="relay-console-label">ROUTE INDEX <span>01 — 04</span></p>
+      <ol class="relay-nodes" role="list">
+        {nodes.map(([title,detail,color],index)=><li style={'--node-color:'+color}>
+          <span class="relay-node-index" aria-hidden="true"><b>{String(index+1).padStart(2,'0')}</b></span>
+          <div><strong>{title}</strong><p>{detail}</p></div>
+        </li>)}
+      </ol>
+      <a class="relay-map-link" href="/case-studies/bounded-retrieval/">Read the verified retrieval case study <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+<style is:inline>
+.relay-console{position:relative;isolation:isolate;overflow:hidden;margin:0 0 3rem;padding:clamp(18px,3vw,40px);border:1px solid #3b506c;border-radius:25px;background:radial-gradient(ellipse at 15% 0%,#192e4d 0%,transparent 45%),radial-gradient(ellipse at 90% 95%,#1b243f 0%,transparent 45%),#0b1321;color:#edf4ff;box-shadow:0 18px 48px #08122126}
+.relay-console-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(12px,4vw,44px);align-items:end;margin-bottom:22px}
+.relay-console-kicker{display:flex;align-items:center;gap:.55rem;letter-spacing:.12em;font-size:.72rem;font-weight:750;color:#a5defa;margin:0 0 .8rem}
+.relay-console-kicker i,.relay-map figcaption i{width:7px;height:7px;border-radius:50%;background:#9ce5ff;box-shadow:0 0 12px #75d9feba;flex:none}
+.relay-console-head h2{font-size:clamp(1.9rem,4.3vw,3.25rem);line-height:1.06;letter-spacing:-.055em;margin:0;color:#f2f7ff}
+.relay-console-head>p{font-size:1rem;max-width:37ch;color:#c0cfdf;line-height:1.6;margin:0 0 .15rem}
+.relay-console-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:center}
+.relay-map{min-width:0;margin:0;overflow:hidden;border:1px solid #526686;border-radius:17px;background:#04070d;color:#c2d9eb}
+.relay-map-image{width:100%;aspect-ratio:900/760;display:grid;place-items:center;position:relative}
+.relay-map-image img{display:block;width:100%;height:auto}
+.relay-map figcaption{border-top:1px solid #30425a;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#bbcede;font-size:.72rem;line-height:1.45}
+.relay-map figcaption span:first-child{display:flex;align-items:center;gap:.5rem}
+.relay-console-notes{min-width:0}
+.relay-console-label{display:flex;align-items:center;justify-content:space-between;color:#9db8d3;font-size:.71rem;font-weight:750;letter-spacing:.11em;padding-bottom:.75rem;border-bottom:1px solid #33455c;margin:0}
+.relay-nodes{list-style:none;margin:0;padding:0}
+.relay-nodes li{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:11px;padding:clamp(12px,1.4vw,18px) 0;border-bottom:1px solid #314257}
+.relay-node-index{width:36px;height:36px;position:relative;display:grid;place-items:center;border:1px solid var(--node-color);border-radius:50%;color:var(--node-color);box-shadow:inset 0 0 10px #99ccff0b}
+.relay-node-index::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid currentColor;opacity:.35}
+.relay-node-index b{font-size:.78rem;font-variant-numeric:tabular-nums}
+.relay-nodes strong{display:block;font-size:.97rem;line-height:1.35;color:#f0f5ff;font-weight:700}
+.relay-nodes p{font-size:.84rem;line-height:1.5;color:#c4d1e3;margin:.25rem 0 0}
+.relay-map-link{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;font-size:.86rem;font-weight:680;margin-top:13px;color:#afe5ff;text-decoration:underline;text-underline-offset:.2em}
+.relay-map-link:focus-visible{outline:2px solid #afe5ff;outline-offset:4px}
+@media(max-width:760px){.relay-console{border-radius:20px;padding:18px}.relay-console-main,.relay-console-head{grid-template-columns:minmax(0,1fr);gap:15px}.relay-console-head h2{font-size:clamp(1.95rem,7vw,2.8rem)}.relay-break{display:none}.relay-map figcaption{font-size:.65rem;padding:9px 10px}}
+</style>
+<script>
+  const stage=document.querySelector<HTMLElement>('[data-relay-constellation]');
+  const visual=stage?.querySelector<HTMLElement>('.relay-map-image');
+  const picture=stage?.querySelector<HTMLImageElement>('[data-relay-frame]');
+  if(stage&&visual&&picture){
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
+    const urls=Array.from({length:13},(_,i)=>'/assets/relay-constellation/frame-'+String(i).padStart(2,'0')+'.webp');
+    const poster=6,decoded=new Map<number,HTMLImageElement>(),inflight=new Set<number>(),failed=new Set<number>();
+    let frame=poster,desired=poster,active=false,near=false,queued=0,generation=0,observer:IntersectionObserver|undefined;
+    const allowed=()=>!motion.matches&&!network?.saveData&&!document.hidden;
+    function reset(){
+      generation++;active=false;near=false;observer?.disconnect();observer=undefined;
+      if(queued)cancelAnimationFrame(queued);queued=0;decoded.clear();inflight.clear();failed.clear();frame=poster;desired=poster;picture!.src=urls[poster];
+      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
+    }
+    function trim(){
+      const keys=[...decoded.keys()].filter(i=>i!==frame&&i!==desired).sort((a,b)=>Math.abs(b-desired)-Math.abs(a-desired));
+      while(decoded.size>7&&keys.length)decoded.delete(keys.shift()!);
+    }
+    function ensure(i:number){
+      if(i<0||i>=urls.length||!active||!near||!allowed()||decoded.has(i)||inflight.has(i)||failed.has(i)||inflight.size>=3)return;
+      const ticket=generation;inflight.add(i);const img=new Image();img.src=urls[i];
+      img.decode().then(()=>{if(ticket!==generation)return;decoded.set(i,img);trim()})
+        .catch(()=>{if(ticket===generation)failed.add(i)})
+        .finally(()=>{if(ticket!==generation)return;inflight.delete(i);schedule()});
+    }
+    function update(){
+      queued=0;if(!active||!near||!allowed())return;
+      const r=visual!.getBoundingClientRect(),p=Math.max(0,Math.min(1,1.18*(innerHeight-r.top)/(innerHeight+r.height)));
+      const target=Math.round(p*(urls.length-1));const direction=target>=desired?1:-1;desired=target;
+      if(target!==frame&&decoded.has(target)){picture!.src=urls[target];frame=target}
+      for(const i of [target,target+direction,target-direction,target+2*direction,target-2*direction])ensure(i);
+      trim();
+    }
+    function schedule(){if(active&&near&&allowed()&&!queued)queued=requestAnimationFrame(update)}
+    function start(){
+      reset();if(!allowed()||!('IntersectionObserver' in window))return;
+      active=true;
+      observer=new IntersectionObserver(entries=>{
+        near=entries.some(e=>e.isIntersecting);
+        if(!near){if(queued)cancelAnimationFrame(queued);queued=0;return}
+        schedule();
+      },{rootMargin:'120px 0px'});
+      observer.observe(visual!);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
+    }
+    motion.addEventListener('change',start);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else start()});
+    window.addEventListener('pagehide',reset);window.addEventListener('pageshow',e=>{if(e.persisted)start()});start();
+  }
+</script>
