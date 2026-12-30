@@ -1,0 +1,117 @@
+---
+const poster='/assets/underlay-device/frame-00.webp';
+---
+<section class="underlay-showcase" data-underlay-showcase aria-labelledby="underlay-showcase-title">
+  <div class="underlay-copy">
+    <p class="underlay-kicker"><i aria-hidden="true"></i> AUDIO UNDERLAY · iOS</p>
+    <h2 id="underlay-showcase-title">Sound,<br/>in your control.</h2>
+    <p>Imported audio and eligible Music Library tracks, in one native player.</p>
+    <div class="underlay-detail"><span>01</span><div><strong>Native playback</strong><small>Public App Store version 1.1</small></div></div>
+    <div class="underlay-detail"><span>02</span><div><strong>Designed to accompany</strong><small>Audio mixing subject to iOS route behavior</small></div></div>
+    <a class="underlay-evidence" href="/case-studies/concurrent-audio-optimization/">Explore the engineering evidence <span aria-hidden="true">↗</span></a>
+  </div>
+  <figure class="underlay-visual">
+    <svg class="underlay-orbit" viewBox="0 0 500 500" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="250" cy="250" r="179" stroke="currentColor" stroke-opacity=".24"/>
+      <circle cx="250" cy="250" r="211" stroke="currentColor" stroke-opacity=".13" stroke-dasharray="3 11"/>
+      <path d="M9 272h74l8-13 9 27 12-46 16 68 15-110 20 125 13-86 10 57 13-33 14 11h250" stroke="#80e8ff" stroke-opacity=".44" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M34 301h29l8-9 10 18 13-32 14 47 16-73 16 61 8-19h291" stroke="#dcabff" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="underlay-device">
+      <img data-underlay-frame src={poster} width="720" height="820" loading="lazy" decoding="async" alt="Original graphite 3D phone mockup displaying the published Audio Underlay 1.1 player"/>
+    </div>
+    <figcaption>Studio-rendered device · official app screen</figcaption>
+  </figure>
+</section>
+
+<style is:inline>
+  .underlay-showcase {
+    position:relative; isolation:isolate; display:grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+    align-items:center; gap:clamp(12px,3vw,42px); margin:0 0 3rem; overflow:hidden;
+    border-radius:28px; padding:clamp(24px,4vw,56px); color:#f7f8ff;
+    background:
+      radial-gradient(ellipse at 82% 26%,#263b69 0%,transparent 44%),
+      radial-gradient(ellipse at 88% 78%,#4c2855 0%,transparent 45%),
+      linear-gradient(135deg,#111421 0%,#171a2d 61%,#141323 100%);
+    border:1px solid #55516b; box-shadow:0 20px 65px #08071526;
+  }
+  .underlay-copy {position:relative; z-index:1; min-width:0}
+  .underlay-kicker{display:flex;align-items:center;gap:.55rem;color:#b5ddec;font-weight:700;font-size:.76rem;letter-spacing:.14em;margin:0 0 1rem}
+  .underlay-kicker i{width:8px;height:8px;border-radius:50%;background:#85e8ff;box-shadow:0 0 12px #85e8ff80}
+  .underlay-copy h2{font-size:clamp(2.05rem,4.8vw,4.5rem);font-weight:730;line-height:1.0;letter-spacing:-.055em;color:#fff;margin:0 0 1.05rem}
+  .underlay-copy>p:not(.underlay-kicker){font-size:clamp(1rem,1.65vw,1.15rem);max-width:30ch;color:#d5d8e8;line-height:1.55;margin:0 0 1.8rem}
+  .underlay-detail{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #c8d3f129}
+  .underlay-detail>span{font-size:.76rem;color:#b3e7f3;font-variant-numeric:tabular-nums}
+  .underlay-detail strong,.underlay-detail small{display:block;line-height:1.4}
+  .underlay-detail strong{font-size:.93rem;color:#f4f5ff}
+  .underlay-detail small{font-size:.82rem;color:#c0c5d9}
+  .underlay-evidence{display:inline-flex;gap:.6em;align-items:center;min-height:44px;color:#a6edff;text-decoration:underline;text-underline-offset:.22em;font-size:.9rem;font-weight:650;margin-top:1.05rem}
+  .underlay-evidence:focus-visible{outline:2px solid #aceeff;outline-offset:4px;border-radius:3px}
+  .underlay-visual{margin:0;position:relative;width:100%;min-width:0;align-self:center}
+  .underlay-orbit{position:absolute;width:100%;height:auto;left:0;top:50%;transform:translateY(-50%);color:#9acbf4;pointer-events:none}
+  .underlay-device{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:720/820;filter:drop-shadow(14px 24px 24px #040610b3)}
+  .underlay-device img{display:block;width:100%;height:auto;object-fit:contain}
+  .underlay-visual figcaption{font-size:.72rem;color:#c5c9db;letter-spacing:.04em;text-align:center;margin-top:.1rem}
+  @media(max-width:720px){
+    .underlay-showcase{grid-template-columns:minmax(0,1fr);gap:10px;border-radius:20px;padding:24px}
+    .underlay-copy h2{font-size:clamp(2.05rem,8vw,3.1rem)}
+    .underlay-copy>p:not(.underlay-kicker){margin-bottom:1rem}
+    .underlay-visual{max-width:355px;justify-self:center}
+  }
+</style>
+
+<script>
+  // Optional pre-rendered turntable: never run a WebGL loop or intercept scrolling.
+  const stage = document.querySelector<HTMLElement>('[data-underlay-showcase]');
+  const picture = stage?.querySelector<HTMLImageElement>('[data-underlay-frame]');
+  if (stage && picture) {
+    const media=matchMedia('(prefers-reduced-motion: reduce)');
+    const network=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
+    const sequence=Array.from({length:13},(_,i)=>'/assets/underlay-device/frame-'+String(i).padStart(2,'0')+'.webp');
+    const images=new Map<number,HTMLImageElement>();
+    let observer:IntersectionObserver|undefined, visible=false, pending=0, frame=0, generation=0, active=false, loading=false;
+    const allowed=()=>!media.matches && !network?.saveData && !document.hidden;
+    function reset(){
+      generation++; visible=false; active=false; loading=false; observer?.disconnect(); observer=undefined;
+      if(pending)cancelAnimationFrame(pending); pending=0;
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+      images.clear();frame=0;picture!.src=sequence[0];
+    }
+    function update(){
+      pending=0;if(!active||!visible||!allowed())return;
+      const rect=stage!.querySelector('.underlay-device')!.getBoundingClientRect();
+      // Progress through the viewport rather than forcing a sticky scroll section.
+      const progress=Math.max(0,Math.min(1,(innerHeight-rect.top)/(innerHeight+rect.height)));
+      const target=Math.round(progress*(sequence.length-1));
+      if(target!==frame&&images.has(target)){frame=target;picture!.src=sequence[target]}
+    }
+    function schedule(){if(active&&visible&&allowed()&&!pending)pending=requestAnimationFrame(update)}
+    function start(){
+      reset();if(!allowed()||!('IntersectionObserver' in window))return;
+      active=true;const ticket=generation;
+      observer=new IntersectionObserver(entries=>{
+        visible=entries.some(e=>e.isIntersecting);
+        if(!visible){if(pending)cancelAnimationFrame(pending);pending=0;return}
+        if(!loading){ loading=true;
+          // Decode once near the viewport; failures keep the previous valid image.
+          sequence.forEach((url,index)=>{
+            const img=new Image();img.src=url;img.decode().then(()=>{
+              if(ticket!==generation)return;
+              images.set(index,img);schedule();
+            }).catch(()=>{});
+          });
+        }
+        schedule();
+      },{rootMargin:'120px 0px'});
+      observer.observe(stage!.querySelector('.underlay-device')!);
+      window.addEventListener('scroll',schedule,{passive:true});
+      window.addEventListener('resize',schedule,{passive:true});
+    }
+    media.addEventListener('change',start);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else start()});
+    window.addEventListener('pagehide',reset);
+    window.addEventListener('pageshow',e=>{if(e.persisted)start()});
+    start();
+  }
+</script>

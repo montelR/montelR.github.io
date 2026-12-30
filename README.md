@@ -4,6 +4,8 @@ Static Astro portfolio for IT support, software QA and automation work. It separ
 
 [Portfolio design rationale](docs/PORTFOLIO_DESIGN_RATIONALE.md) records the owner’s design goals, source-backed hiring guidance, visual system and verification criteria.
 
+[Blender product showcase](docs/BLENDER_PRODUCT_SHOWCASE.md) documents the Audio Underlay device render, source model, web-optimized frame sequence and browser acceptance. [Blender architecture showcases](docs/BLENDER_ARCHITECTURE_SHOWCASES.md) covers the two original conceptual exploded diagrams and their verified web interactions.
+
 ## Build and verify
 
 Use Node 24 and Python 3. The existing examples need no paid API or service credentials.
