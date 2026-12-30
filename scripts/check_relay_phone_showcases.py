@@ -64,6 +64,8 @@ def main():
                                         detail=stage.locator('[data-relay-detail]').nth(i)
                                         expect(hot).to_have_attribute('aria-pressed','true')
                                         expect(detail).to_have_attribute('data-selected','true')
+                                        expect(stage.locator('[data-relay-detail-button]').nth(i)).to_have_attribute('aria-pressed','true')
+                                        assert stage.locator('[data-relay-detail-button][aria-pressed=true]').count()==1
                                         assert stage.locator('[data-relay-node][aria-pressed=true]').count()==1
                                         assert stage.locator('[data-relay-detail][data-selected=true]').count()==1
                                         expect(stage.locator('[data-relay-selection]')).to_contain_text(detail.locator('strong').inner_text())
@@ -79,6 +81,14 @@ def main():
                                         else:hot.click()
                                         check_node(i)
                                     orbit(1);check_node(3);orbit(.5);check_node(3);orbit(0);check_node(3)
+                                    for i in [0,2,1,3]:
+                                        control=stage.locator('[data-relay-detail-button]').nth(i)
+                                        control.scroll_into_view_if_needed()
+                                        assert control.evaluate('e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e}')
+                                        if i==1:control.focus();pg.keyboard.press('Space')
+                                        else:control.click()
+                                        check_node(i)
+                                    orbit(.5);check_node(3)
                                     assert len(set(r for r in requests if c['stem'] in r))<=13
                                 if a.axe:
                                     pg.add_script_tag(path=str(a.axe));violations=pg.evaluate("s=>axe.run(document.querySelector(s),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})))",c['stage']);assert not violations,violations
@@ -95,10 +105,13 @@ def main():
                             if slug=='indigo-relay':
                                 if mode=='no-js':
                                     assert stage.locator('.relay-hotspots').is_hidden()
+                                    assert stage.locator('[data-relay-detail-button]:visible').count()==0
                                     assert stage.locator('.relay-nodes li').count()==4
                                 else:
                                     stage.locator('[data-relay-node]').nth(2).click()
                                     expect(stage.locator('[data-relay-detail]').nth(2)).to_have_attribute('data-selected','true')
+                                    stage.locator('[data-relay-detail-button]').nth(1).click()
+                                    expect(stage.locator('[data-relay-node]').nth(1)).to_have_attribute('aria-pressed','true')
                                     assert len(set(req))==1
                             ctx.close();results+=1;print('PASS',name,slug,mode,flush=True)
                 finally:browser.close()
