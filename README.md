@@ -27,3 +27,5 @@ The HTML résumé and existing `Montel_Rice_Resume.pdf` use [`src/data-resume.js
 Product images under `public/assets` are approved published screenshots with fictional data for the web apps; the Audio Underlay screen is public App Store 1.1. The sample QA PDF is a sanitized historical internal example with invented inventory data. No private product implementation or buyer records are included.
 
 The Evaluation Lab also links to two interactive product workflows (fictional Job Tracker follow-up and simplified Ledger lot sales). Both operate entirely in page memory and provide static explanatory examples when JavaScript is unavailable; neither is the actual released product. Run `python3 scripts/check_product_demos.py --engine chrome` and `python3 scripts/check_product_demos.py --engine webkit` against the built site for keyboard/touch, motion, reset, no-JavaScript, and network-isolation checks.
+
+Run `python3 scripts/check_portfolio_interactions.py --engine chrome` and `--engine webkit` for a combined project-to-demo-to-case-study journey, ordinary tab navigation, native transition cleanup, local demo state and chapter rail reduced-motion behavior.
