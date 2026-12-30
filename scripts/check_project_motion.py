@@ -45,7 +45,7 @@ def verify_cards(page, base, start, projects, reduced=False):
         page.goto(base + start)
         page.wait_for_function("Object.hasOwn(window.__navMotion,'active')")
         assert not page.evaluate("window.__navMotion.active")
-        link = page.locator(f'article[data-project-transition="{project}"] h2 a, article[data-project-transition="{project}"] h3 a')
+        link = page.locator(f'article[data-project-transition="{project}"] .card-title a, article[data-project-transition="{project}"] h3 a')
         link.scroll_into_view_if_needed()
         if project == "reseller-batch-ledger":
             link.focus()

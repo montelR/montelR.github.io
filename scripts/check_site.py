@@ -9,6 +9,7 @@ allowed_contact_links = {"https://www.linkedin.com/in/montel-rice-6b89a544b", "h
 contact_links = set()
 descriptions = set()
 allowed_public_links = {
+    "/projects/": {"https://github.com/montelR/montelR.github.io"},
     "/projects/reseller-batch-ledger/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/reseller-batch-ledger/"},
     "/projects/job-application-tracker/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/job-application-tracker/"},
     "/projects/audio-underlay/": {"https://apps.apple.com/us/app/audio-underlay/id6831832229"},

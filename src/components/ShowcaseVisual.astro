@@ -1,0 +1,60 @@
+---
+const { id, section } = Astro.props;
+const isCase = section === 'case-studies';
+const proofs: Record<string,{value:string,label:string,motif:string}> = {
+  'stale-cross-tab-write':{value:'70/70',label:'Historical rc.6 unit tests passed',motif:'revision'},
+  'agent-session-reliability':{value:'19/19',label:'Historical offline adversarial scenarios',motif:'boundary'},
+  'evaluation-release-gates':{value:'HOLD',label:'Despite 28/28 expected outcomes',motif:'gate'},
+  'offline-recovery-across-devices':{value:'2 jobs',label:'1 document restored with synthetic data',motif:'recovery'},
+  'bounded-retrieval':{value:'62.6%',label:'Lower median wall time in one matched debugging workflow',motif:'retrieval'},
+  'observable-infrastructure':{value:'88/88',label:'Historical backend tests passed',motif:'monitor'},
+  'concurrent-audio-optimization':{value:'38 → 0',label:'Polling iterations across six controlled workloads',motif:'wave'}
+};
+const proof=proofs[id];
+const screenshots: Record<string,{src:string,width:number,height:number,alt:string,second?:string,secondWidth?:number,secondHeight?:number,secondAlt?:string}> = {
+  'reseller-batch-ledger':{src:'/assets/ledger-dashboard.webp',width:1280,height:640,alt:'Published Ledger dashboard with fictional inventory and financial totals'},
+  'job-application-tracker':{src:'/assets/jobs-today.webp',width:1280,height:877,alt:'Published Job Application Tracker Today screen with fictional data',second:'/assets/jobs-mobile.webp',secondWidth:591,secondHeight:1280,secondAlt:'Published portrait Job Application Tracker screen with fictional data'},
+  'audio-underlay':{src:'/assets/audio-player.webp',width:637,height:1380,alt:'Public Audio Underlay version 1.1 player screen'}
+};
+const shot=screenshots[id];
+const engineering:Record<string,{label:string,sub:string,kind:string}> = {
+  'sentinel-work':{label:'Controlled workflow',sub:'Discover · Prepare · Review',kind:'workflow'},
+  'indigo-relay':{label:'Bounded retrieval',sub:'Scope · Snapshot · Evidence',kind:'relay'},
+  'sentinel':{label:'Observable infrastructure',sub:'Host · Services · Evidence',kind:'infra'}
+};
+const concept=engineering[id];
+---
+<div class:list={['showcase-visual',isCase?'proof-visual':shot?'product-visual':'concept-visual']} data-art={proof?.motif || concept?.kind || id} data-spotlight>
+  <div class="showcase-grain" aria-hidden="true"></div>
+  {isCase && proof ? <>
+    <div class="proof-motif" aria-hidden="true">
+      <svg viewBox="0 0 360 200" fill="none" preserveAspectRatio="xMidYMid meet" focusable="false">
+        {proof.motif==='revision' && <><path d="M25 64h135q32 0 62 34l18 20h95M25 136h115q32 0 62-31l18-20h115" stroke="currentColor" stroke-width="2.5"/><circle cx="180" cy="100" r="30" fill="#141927" stroke="currentColor" stroke-width="1.6"/><path d="m166 100 10 10 20-22" stroke="#a4ebc2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="52" width="25" height="25" rx="6" stroke="currentColor"/><rect x="29" y="124" width="25" height="25" rx="6" stroke="currentColor"/></>}
+        {proof.motif==='boundary' && <><path d="M180 15 288 50v51c0 47-53 79-108 96C125 180 72 148 72 101V50l108-35Z" stroke="currentColor" stroke-width="1.8"/><path d="M180 43 258 67v34c0 36-41 58-78 73-37-15-78-37-78-73V67l78-24Z" stroke="currentColor" opacity=".55"/><path d="m147 103 22 22 44-49" stroke="#acd8ef" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></>}
+        {proof.motif==='gate' && <><path d="M24 102h95m122 0h95" stroke="currentColor" stroke-width="2" stroke-dasharray="6 7"/><rect x="122" y="26" width="116" height="148" rx="16" stroke="currentColor" stroke-width="2"/><rect x="139" y="43" width="82" height="114" rx="10" stroke="currentColor" opacity=".5"/><path d="M164 72v61m30-61v61" stroke="#f1d28c" stroke-width="7" stroke-linecap="round"/></>}
+        {proof.motif==='recovery' && <><rect x="36" y="35" width="164" height="104" rx="9" stroke="currentColor" stroke-width="2"/><path d="M22 151h193" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="238" y="30" width="75" height="145" rx="13" stroke="currentColor" stroke-width="2"/><path d="M173 89h66m-12-11 12 11-12 11M238 116h-65m12-11-12 11 12 11" stroke="#bdd9f9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="275" cy="159" r="4" fill="currentColor"/></>}
+        {proof.motif==='retrieval' && <><path d="M47 29h89l17 18v85H47zM65 48h89l17 18v85H65zM83 67h89l17 18v85H83z" stroke="currentColor" stroke-width="1.7" fill="#182136"/><path d="M203 118h65m-13-13 13 13-13 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="270" y="87" width="61" height="62" rx="10" stroke="#a9dbef" stroke-width="2"/><path d="m283 116 11 11 23-24" stroke="#a9dbef" stroke-width="2.5" stroke-linecap="round"/></>}
+        {proof.motif==='monitor' && <><rect x="30" y="40" width="300" height="125" rx="14" stroke="currentColor" stroke-width="1.6"/><path d="M45 101h32l17-28 22 58 16-31 43 0 17-34 20 70 22-39 26 0 20-20 34 24" stroke="#a8e5cf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 62h270M45 144h270" stroke="currentColor" stroke-dasharray="3 5" opacity=".4"/></>}
+        {proof.motif==='wave' && <><path d="M16 100h18l12-20 12 40 14-77 15 114 16-95 12 75 16-38h28l14-52 16 106 17-74 16 35 14-15h36l16-27 15 50 13-23h25" stroke="#a8dce6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 100h327" stroke="currentColor" stroke-dasharray="5 7" opacity=".35"/></>}
+      </svg>
+    </div>
+    <div class="proof-copy"><span class="stage-kicker">Historical evidence</span><strong>{proof.value}</strong><span class="proof-label">{proof.label}</span></div>
+  </> : shot ? <>
+    <div class="device-composition">
+      <div class:list={['device-primary',id==='audio-underlay'?'device-phone':'device-desktop']}>
+        {id!=='audio-underlay' && <div class="device-chrome" aria-hidden="true"><i></i><i></i><i></i></div>}
+        <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async"/>
+      </div>
+      {shot.second && <div class="device-secondary device-phone"><img src={shot.second} width={shot.secondWidth} height={shot.secondHeight} alt={shot.secondAlt} loading="lazy" decoding="async"/></div>}
+      {id==='audio-underlay' && <svg class="audio-art" viewBox="0 0 420 180" aria-hidden="true" fill="none" focusable="false"><path d="M0 90h24l9-12 10 28 17-59 14 97 17-126 16 145 14-100 17 79 16-43 21 12h245" stroke="#79e2fd" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 109h65l19-30 18 56 18-110 20 142 20-101 24 73 20-30h216" stroke="#d3a2f2" stroke-width="1.5" opacity=".55"/></svg>}
+    </div>
+    <span class="stage-badge">{id==='audio-underlay'?'Public App Store 1.1':'Published UI · Fictional records'}</span>
+  </> : concept && <>
+    <div class="concept-compose" aria-hidden="true">
+      {concept.kind==='workflow' && <svg viewBox="0 0 400 210" fill="none" focusable="false"><g stroke="currentColor" stroke-width="1.5"><rect x="17" y="81" width="100" height="62" rx="11" fill="#263c50"/><rect x="150" y="81" width="100" height="62" rx="11" fill="#2d4355"/><rect x="283" y="81" width="100" height="62" rx="11" fill="#304f59"/><path d="M117 112h33m-8-7 8 7-8 7M250 112h33m-8-7 8 7-8 7"/><path d="M200 81V38h133v43" stroke-dasharray="5 6"/><circle cx="200" cy="38" r="7" fill="#bce5c9"/><path d="m312 111 9 9 19-21" stroke="#bce5c9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#f1f7ff" font-family="system-ui,sans-serif" font-size="13" font-weight="650"><text x="67" y="116" text-anchor="middle">Discover</text><text x="200" y="116" text-anchor="middle">Prepare</text><text x="333" y="163" text-anchor="middle">Review</text></g></svg>}
+      {concept.kind==='relay' && <svg viewBox="0 0 400 210" fill="none" focusable="false"><g stroke="currentColor"><rect x="28" y="45" width="113" height="116" rx="12" fill="#26334e"/><rect x="43" y="30" width="113" height="116" rx="12" fill="#2a3d59"/><rect x="58" y="15" width="113" height="116" rx="12" fill="#354965"/><path d="M83 41h63M83 56h47M83 71h63" stroke-linecap="round" opacity=".7"/><rect x="226" y="58" width="147" height="94" rx="14" fill="#254359" stroke="#a9e2ee" stroke-width="1.5"/><path d="M171 77h55m-9-9 9 9-9 9M226 124h-55m9-9-9 9 9 9" stroke="#a9e2ee" stroke-width="2"/><circle cx="300" cy="105" r="24" stroke="#b5e8ee"/><path d="m288 105 8 9 17-19" stroke="#b5e8ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>}
+      {concept.kind==='infra' && <svg viewBox="0 0 400 210" fill="none" focusable="false"><g stroke="currentColor" stroke-width="1.5"><path d="M48 45h136q14 0 14 14v26H34V59q0-14 14-14Z" fill="#35424c"/><rect x="34" y="93" width="164" height="42" rx="7" fill="#313d48"/><rect x="34" y="143" width="164" height="42" rx="7" fill="#2c3944"/><path d="M48 65h70M48 111h70M48 162h70"/><circle cx="172" cy="65" r="4" fill="#b6e8d4"/><circle cx="172" cy="111" r="4" fill="#b6e8d4"/><circle cx="172" cy="162" r="4" fill="#b6e8d4"/><path d="M198 115h39" stroke-dasharray="5 5"/><rect x="237" y="67" width="136" height="100" rx="10" fill="#273b45"/><path d="M249 120h15l8-17 15 34 15-49 17 52 12-20h30" stroke="#b6e8d4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g></svg>}
+    </div>
+    <div class="concept-caption"><strong>{concept.label}</strong><span>{concept.sub}</span><small>Conceptual illustration</small></div>
+  </>}
+</div>

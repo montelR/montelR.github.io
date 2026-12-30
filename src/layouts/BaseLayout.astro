@@ -42,7 +42,7 @@ const shareImage='https://montelr.github.io/assets/montel-rice-share.png';
         if (!supported) return;
         const marked = new Map();
         let generation = 0;
-        const selector = '.tags,.metric,.stage-layer,h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,figcaption,legend,caption,pre,code,output,label,button,a,summary,small,strong,span';
+        const selector = '.tags,.metric,.stage-layer,.proof-copy,.concept-caption,h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,figcaption,legend,caption,pre,code,output,label,button,a,summary,small,strong,span';
         const clear = () => {
           for (const [element, original] of marked) {
             for (const [property, value, priority] of original) {

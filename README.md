@@ -2,6 +2,8 @@
 
 Static Astro portfolio for IT support, software QA and automation work. It separates six years of paid enterprise healthcare IT support from independent engineering projects. Historical results, fictional demonstrations and published product interfaces are labeled by scope.
 
+[Portfolio design rationale](docs/PORTFOLIO_DESIGN_RATIONALE.md) records the owner’s design goals, source-backed hiring guidance, visual system and verification criteria.
+
 ## Build and verify
 
 Use Node 24 and Python 3. The existing examples need no paid API or service credentials.
@@ -29,3 +31,5 @@ Product images under `public/assets` are approved published screenshots with fic
 The Evaluation Lab also links to two interactive product workflows (fictional Job Tracker follow-up and simplified Ledger lot sales). Both operate entirely in page memory and provide static explanatory examples when JavaScript is unavailable; neither is the actual released product. Run `python3 scripts/check_product_demos.py --engine chrome` and `python3 scripts/check_product_demos.py --engine webkit` against the built site for keyboard/touch, motion, reset, no-JavaScript, and network-isolation checks.
 
 Run `python3 scripts/check_portfolio_interactions.py --engine chrome` and `--engine webkit` for a combined project-to-demo-to-case-study journey, ordinary tab navigation, native transition cleanup, local demo state and chapter rail reduced-motion behavior.
+
+The editorial project and evidence collections use the existing published screenshots and original conceptual SVG artwork. Run `python3 scripts/check_editorial.py --engine chrome` and `--engine webkit` to verify actual responsive card geometry, image dimensions, whole-card mouse/touch links, keyboard/no-JavaScript behavior, spotlight cleanup and one-time art entry.

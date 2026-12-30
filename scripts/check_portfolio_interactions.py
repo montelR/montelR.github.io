@@ -41,7 +41,7 @@ def run(engine):
                             nav.get_by_role('link',name=label,exact=True).click()
                             page.wait_for_url(base+path);settled()
                         page.goto(base+'/projects/');settled()
-                        page.locator('article[data-project-transition="job-application-tracker"] h2 a').click()
+                        page.locator('article[data-project-transition="job-application-tracker"] .card-title a').click()
                         page.wait_for_url(base+'/projects/job-application-tracker/');settled()
                         page.get_by_role('link',name='Try a simplified interactive workflow with fictional data').click()
                         page.wait_for_url(base+'/evaluation-lab/#job-tracker-demo');settled()
