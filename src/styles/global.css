@@ -125,3 +125,30 @@ html{scrollbar-gutter:stable}body{line-height:1.6}.shell{width:min(1170px,calc(1
   .signal-hero .intro{font-size:1rem;line-height:1.45;margin:.35rem 0}
   .signal-hero .buttons{margin:.52rem 0}
 }
+
+
+/* Signal & Proof: native same-origin page transitions. Normal links and
+   document navigation remain the source of truth; no client-side router. */
+.desktop-navigation a{position:relative}
+.desktop-navigation a[aria-current]{text-decoration:none}
+.nav-active-indicator{position:absolute;inset-inline:.15rem;bottom:6px;height:2px;border-radius:2px;background:var(--accent);pointer-events:none}
+@media (prefers-reduced-motion: no-preference){
+  @view-transition{navigation:auto}
+  .site-header{view-transition-name:portfolio-header}
+  .nav-active-indicator{view-transition-name:portfolio-indicator}
+  ::view-transition{pointer-events:none}
+  ::view-transition-group(root){animation-duration:250ms}
+  ::view-transition-old(root){animation:portfolio-page-out 180ms ease-in both}
+  ::view-transition-new(root){animation:portfolio-page-in 250ms cubic-bezier(.22,1,.36,1) both}
+  ::view-transition-group(portfolio-header){animation:none;z-index:2}
+  ::view-transition-old(portfolio-header){animation:none;opacity:0}
+  ::view-transition-new(portfolio-header){animation:none;opacity:1}
+  ::view-transition-group(portfolio-indicator){animation-duration:250ms;animation-timing-function:cubic-bezier(.22,1,.36,1);z-index:3}
+  ::view-transition-old(portfolio-indicator){animation:none;opacity:0}
+  ::view-transition-new(portfolio-indicator){animation:none;opacity:1}
+  @keyframes portfolio-page-out{to{opacity:0;transform:translateY(-6px)}}
+  @keyframes portfolio-page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+}
+@media (prefers-reduced-motion: reduce){
+  @view-transition{navigation:none}
+}

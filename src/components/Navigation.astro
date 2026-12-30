@@ -9,7 +9,7 @@ const current=(url:string) => path===url ? 'page' : url!=='/' && path.startsWith
     {items.map(([url,label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
   </nav></details>
   <nav class="desktop-navigation" aria-label="Primary">
-    {items.map(([url,label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
+    {items.map(([url,label]) => <a href={url} aria-current={current(url)}>{label}{current(url) && <span class="nav-active-indicator" aria-hidden="true"></span>}</a>)}
   </nav>
 </header>
 <script>
