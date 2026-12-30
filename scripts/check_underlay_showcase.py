@@ -57,6 +57,8 @@ def main():
                             second=image.get_attribute('src')
                             assert first!=second,(name,w,theme,first,second)
                             assert int(re.search(r'frame-(\d+)',second)[1])>int(re.search(r'frame-(\d+)',first)[1]),(first,second)
+                            scroll_to(.85)
+                            expect(image).to_have_attribute('src',first)
                             assert not errors,errors
                             assert len(set(r for r in requests if '/underlay-device/' in r))==13
                             if a.axe:
