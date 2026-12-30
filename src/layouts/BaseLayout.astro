@@ -31,6 +31,60 @@ const shareImage='https://montelr.github.io/assets/montel-rice-share.png';
     <meta name="theme-color" content="#16121d" media="(prefers-color-scheme: dark)" />
     <title>{pageTitle}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Keep the reading DOM unchanged. Name bounded, visible text elements
+      // for native snapshot replacement only for actual document transitions.
+      (() => {
+        const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+        const supported = CSS.supports('view-transition-class: portfolio-copy') &&
+          CSS.supports('selector(::view-transition-new(.portfolio-copy))');
+        if (!supported) return;
+        const marked = new Map();
+        let generation = 0;
+        const selector = '.tags,.metric,.stage-layer,h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,figcaption,legend,caption,pre,code,output,label,button,a,summary,small,strong,span';
+        const clear = () => {
+          for (const [element, original] of marked) {
+            for (const [property, value, priority] of original) {
+              if (value) element.style.setProperty(property, value, priority);
+              else element.style.removeProperty(property);
+            }
+          }
+          marked.clear();
+        };
+        function prepare(event, phase) {
+          const ticket = ++generation;
+          clear();
+          const transition = event.viewTransition;
+          if (!transition || !motion.matches) return;
+          const roots = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean);
+          const candidates = roots.flatMap(root => [...root.querySelectorAll(selector)]);
+          const picked = [];
+          for (const element of candidates) {
+            if (picked.length >= 32) break;
+            if (picked.some(parent => parent.contains(element))) continue;
+            if (!element.textContent.trim() || element.closest('[hidden],[aria-hidden="true"]')) continue;
+            if (element.querySelector('input,textarea,select,img,video,canvas,iframe')) continue;
+            const rect = element.getBoundingClientRect();
+            if (rect.width < 2 || rect.height < 2 || rect.bottom <= 0 || rect.top >= innerHeight ||
+                rect.right <= 0 || rect.left >= innerWidth || getComputedStyle(element).visibility !== 'visible') continue;
+            // Inline runs with multiple fragments remain captured by the nearest
+            // enclosing text block or the ordinary page transition.
+            if (element.getClientRects().length !== 1) continue;
+            const props = ['view-transition-name','view-transition-class'];
+            marked.set(element, props.map(p => [p,element.style.getPropertyValue(p),element.style.getPropertyPriority(p)]));
+            element.style.setProperty('view-transition-name', 'portfolio-copy-' + phase + '-' + picked.length);
+            element.style.setProperty('view-transition-class', 'portfolio-copy portfolio-copy-' + phase + ' portfolio-copy-phase-' + (picked.length % 4));
+            picked.push(element);
+          }
+          const finish = () => { if (ticket === generation) clear(); };
+          transition.finished.then(finish, finish);
+        }
+        addEventListener('pageswap', event => prepare(event, 'out'));
+        addEventListener('pagereveal', event => prepare(event, 'in'));
+        // Ignore a cleanup callback from an older, restored BFCache document.
+        motion.addEventListener('change', () => { generation++; clear(); });
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

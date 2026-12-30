@@ -152,3 +152,27 @@ html{scrollbar-gutter:stable}body{line-height:1.6}.shell{width:min(1170px,calc(1
 @media (prefers-reduced-motion: reduce){
   @view-transition{navigation:none}
 }
+
+
+/* Text Morph: replace visible text runs independently of the surrounding
+   image/card snapshots. No per-character DOM rewriting or hidden real text. */
+@media (prefers-reduced-motion: no-preference){
+  @supports (view-transition-class: portfolio-copy) and selector(::view-transition-new(.portfolio-copy)){
+    ::view-transition-group(.portfolio-copy){animation:none;z-index:1}
+    ::view-transition-image-pair(.portfolio-copy){isolation:isolate}
+    ::view-transition-old(.portfolio-copy-out){animation:portfolio-copy-out 105ms cubic-bezier(.55,0,.8,.45) both;mix-blend-mode:normal}
+    ::view-transition-new(.portfolio-copy-in){animation:portfolio-copy-in 180ms cubic-bezier(.2,.8,.2,1) 45ms both;mix-blend-mode:normal}
+    ::view-transition-new(.portfolio-copy-phase-1.portfolio-copy-in){animation-delay:60ms}
+    ::view-transition-new(.portfolio-copy-phase-2.portfolio-copy-in){animation-delay:75ms}
+    ::view-transition-new(.portfolio-copy-phase-3.portfolio-copy-in){animation-delay:90ms}
+    @keyframes portfolio-copy-out{
+      from{opacity:1;clip-path:inset(0);transform:translateY(0)}
+      to{opacity:0;clip-path:inset(0 0 0 100%);transform:translateY(-5px)}
+    }
+    @keyframes portfolio-copy-in{
+      from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(5px)}
+      40%{opacity:.85}
+      to{opacity:1;clip-path:inset(0);transform:translateY(0)}
+    }
+  }
+}

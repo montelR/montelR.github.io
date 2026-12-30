@@ -26,8 +26,25 @@ addEventListener('pagereveal', e => {
     report.ready = true;
     report.animations = document.getAnimations().map(a => ({
       name: a.animationName, pseudo: a.effect?.pseudoElement,
-      duration: a.effect?.getTiming().duration
+      duration: a.effect?.getTiming().duration,
+      delay: a.effect?.getTiming().delay
     }));
+    report.copyNames = [...document.querySelectorAll('[style*="portfolio-copy-in-"]')]
+      .map(element => element.style.getPropertyValue('view-transition-name'));
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    report.visibleCharacters = 0; report.capturedCharacters = 0; report.uncovered = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const value = node.textContent.trim();
+      if (!value || node.parentElement.closest('[aria-hidden=true],script,style')) continue;
+      const range = document.createRange(); range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight ||
+          rect.right <= 0 || rect.left >= innerWidth || getComputedStyle(node.parentElement).visibility !== 'visible') continue;
+      report.visibleCharacters += value.length;
+      if (node.parentElement.closest('[style*="portfolio-copy-in-"]')) report.capturedCharacters += value.length;
+      else report.uncovered.push(value.slice(0, 64));
+    }
   }, e => report.error = String(e));
   e.viewTransition.finished.then(() => report.finished = true);
 });"""
@@ -56,6 +73,15 @@ def inspect(page, route, width, reduced, expect_transition=True):
             if width > 760:
                 assert any(x["pseudo"] == "::view-transition-group(portfolio-indicator)" and x["duration"] == 250 for x in result["animations"]), result
             assert not any(x.get("pseudo") == "::view-transition-group(portfolio-header)" for x in result["animations"]), result
+            if page.evaluate("CSS.supports('view-transition-class: portfolio-copy') && CSS.supports('selector(::view-transition-new(.portfolio-copy))')"):
+                copy_names = result['copyNames']
+                assert 0 < len(copy_names) <= 32 and len(set(copy_names)) == len(copy_names), result
+                assert result['capturedCharacters'] == result['visibleCharacters'], (route, width, result['uncovered'])
+                assert any(x['name'] == 'portfolio-copy-in' for x in result['animations']), result
+                assert any(x['name'] == 'portfolio-copy-out' for x in result['animations']), result
+                assert max(x['duration'] + x['delay'] for x in result['animations'] if x['name'] in ('portfolio-copy-in','portfolio-copy-out')) <= 270, result
+            assert page.locator('[style*="portfolio-copy-"]').count() == 0
+        assert page.locator('[style*="portfolio-copy-"]').count() == 0
     else:
         # Browser-direct navigation should have no transition.
         result = page.evaluate("window.__navMotion")
@@ -82,9 +108,7 @@ def run(engine, video_dir=None):
                             page.goto(base + "/")
                             page.wait_for_function("Object.hasOwn(window.__navMotion,'active')", timeout=4000)
                             inspect(page, "/", width, reduced, expect_transition=False)
-                            destinations = [("Projects", "/projects/"), ("Case studies", "/case-studies/"), ("Résumé", "/resume/"), ("Contact", "/contact/")]
-                            if width > 760:
-                                destinations = [("About", "/about/")] + destinations[:2] + [("Lab", "/evaluation-lab/")] + destinations[2:]
+                            destinations = [("About", "/about/"), ("Projects", "/projects/"), ("Case studies", "/case-studies/"), ("Lab", "/evaluation-lab/"), ("Résumé", "/resume/"), ("Contact", "/contact/"), ("Home", "/")]
                             for label, route in destinations:
                                 if width <= 760:
                                     page.locator("#mobile-navigation summary").click()
@@ -103,8 +127,9 @@ def run(engine, video_dir=None):
                             # Browser history traversals may vary by implementation, but they must
                             # restore the correct route and active state regardless of animation.
                             page.go_back()
-                            page.wait_for_url(base + "/resume/")
-                            assert page.locator((".desktop-navigation" if width > 760 else ".mobile-navigation nav") + " a[aria-current]").get_attribute("href") == "/resume/"
+                            page.wait_for_url(base + "/contact/")
+                            assert page.locator((".desktop-navigation" if width > 760 else ".mobile-navigation nav") + " a[aria-current]").get_attribute("href") == "/contact/"
+                            page.wait_for_function("document.querySelectorAll('[style*=portfolio-copy-]').length===0", timeout=4000)
                             ctx.close()
                 nojs = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844}, reduced_motion="reduce")
                 page = nojs.new_page()
@@ -130,7 +155,7 @@ def run(engine, video_dir=None):
         server.shutdown()
         server.server_close()
         thread.join()
-    print(f"PASS {engine}: {count} actual navigation transitions or reduced-motion fallbacks; history, keyboard, touch-sized layout and no-JS navigation")
+    print(f"PASS {engine}: {count} actual navigation transitions or reduced-motion fallbacks; all visible main text covered, bounded animations, cleanup, history, keyboard, touch-sized layout and no-JS navigation")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
