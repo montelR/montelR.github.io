@@ -18,9 +18,9 @@ const poster='/assets/underlay-device/frame-00.webp';
       <path d="M34 301h29l8-9 10 18 13-32 14 47 16-73 16 61 8-19h291" stroke="#dcabff" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div class="underlay-device">
-      <img data-underlay-frame src={poster} width="720" height="820" loading="lazy" decoding="async" alt="Original graphite 3D turntable of a phone; the front displays the published Audio Underlay 1.1 player"/>
+      <img data-underlay-frame src={poster} width="720" height="820" loading="lazy" decoding="async" alt="Original graphite 3D phone rotating from rear to front; front displays the published Audio Underlay 1.1 player"/>
     </div>
-    <figcaption>360° studio turntable · official app screen</figcaption>
+    <figcaption>Studio-rendered device · official app screen</figcaption>
   </figure>
 </section>
 
@@ -61,24 +61,23 @@ const poster='/assets/underlay-device/frame-00.webp';
 </style>
 
 <script>
-  // True 360° turntable: draw decoded original Blender views only as needed.
+  // Rear-to-front reveal: preserve the full Blender model, use only the approach half-turn.
   const stage=document.querySelector<HTMLElement>('[data-underlay-showcase]');
   const picture=stage?.querySelector<HTMLImageElement>('[data-underlay-frame]');
   const visual=stage?.querySelector<HTMLElement>('.underlay-device');
   if(stage&&picture&&visual){
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
-    const count=36;
+    const count=36,rear=18;
     const urls=Array.from({length:count},(_,i)=>'/assets/underlay-device/frame-'+String(i).padStart(2,'0')+'.webp');
     const decoded=new Map<number,HTMLImageElement>(),inflight=new Set<number>(),failed=new Set<number>();
-    let observer:IntersectionObserver|undefined,visible=false,active=false,queued=0,generation=0,frame=0,desired=0,priorProgress=0;
-    const wrap=(i:number)=>(i+count)%count;
+    let observer:IntersectionObserver|undefined,visible=false,active=false,queued=0,generation=0,frame=0,desired=0;
     const allowed=()=>!motion.matches&&!network?.saveData&&!document.hidden;
-    const dist=(i:number,j:number)=>Math.min(Math.abs(i-j),count-Math.abs(i-j));
+    const dist=(i:number,j:number)=>Math.abs(i-j);
     function reset(){
       generation++;visible=false;active=false;observer?.disconnect();observer=undefined;
       if(queued)cancelAnimationFrame(queued);queued=0;
-      decoded.clear();inflight.clear();failed.clear();frame=0;desired=0;priorProgress=0;picture!.src=urls[0];
+      decoded.clear();inflight.clear();failed.clear();frame=0;desired=0;picture!.src=urls[0];
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
     }
     function trim(){
@@ -88,30 +87,37 @@ const poster='/assets/underlay-device/frame-00.webp';
       while(decoded.size>8&&evict.length)decoded.delete(evict.shift()!);
     }
     function ensure(index:number){
-      if(!active||!visible||!allowed()||decoded.has(index)||inflight.has(index)||failed.has(index)||inflight.size>=3)return;
+      if(index<0||index>rear||!active||!visible||!allowed()||decoded.has(index)||inflight.has(index)||failed.has(index)||inflight.size>=3)return;
       const ticket=generation;
       inflight.add(index);const img=new Image();img.src=urls[index];
       img.decode().then(()=>{if(ticket!==generation)return;decoded.set(index,img);trim()})
         .catch(()=>{if(ticket===generation)failed.add(index)})
         .finally(()=>{if(ticket!==generation)return;inflight.delete(index);schedule()});
     }
+    function targetAtScroll(){
+      const r=visual!.getBoundingClientRect(),top=scrollY+r.top;
+      // Rear-facing as the device enters the lower viewport. By the time its
+      // center reaches 55% of the viewport, show the screen and hold that view.
+      const start=Math.max(0,top-innerHeight*.85);
+      const focal=top+r.height/2-innerHeight*.55;
+      if(focal<=0)return 0;
+      const end=Math.max(start+1,focal);
+      const progress=Math.max(0,Math.min(1,(scrollY-start)/(end-start)));
+      return Math.round(rear*(1-progress));
+    }
     function update(){
       queued=0;if(!active||!visible||!allowed())return;
-      const r=visual!.getBoundingClientRect(),top=scrollY+r.top;
-      // Start at the first visible scroll position. Complete the turn before the
-      // lower edge exits the viewport, including when the artwork starts above the fold.
-      const start=Math.max(0,top-innerHeight*.85);
-      const end=Math.max(start+1,top+r.height-innerHeight*.16);
-      const progress=Math.max(0,Math.min(1,(scrollY-start)/(end-start)));
-      const direction=progress>=priorProgress?1:-1;priorProgress=progress;
-      const target=wrap(Math.round(progress*count));desired=target;
+      const target=targetAtScroll(),direction=target>=desired?1:-1;desired=target;
       if(target!==frame&&decoded.has(target)){picture!.src=urls[target];frame=target}
-      for(const index of [target,wrap(target+direction),wrap(target-direction),wrap(target+2*direction),wrap(target-2*direction)])ensure(index);
+      for(const index of [target,target+direction,target-direction,target+2*direction,target-2*direction])ensure(index);
       trim();
     }
     function schedule(){if(active&&visible&&allowed()&&!queued)queued=requestAnimationFrame(update)}
     function start(){
       reset();if(!allowed()||!('IntersectionObserver' in window))return;
+      // Install the proper starting view before the first intersection callback,
+      // rather than briefly showing the screen and then jumping to the rear.
+      frame=desired=targetAtScroll();picture!.src=urls[frame];
       active=true;observer=new IntersectionObserver(entries=>{
         visible=entries.some(e=>e.isIntersecting);
         if(!visible){if(queued)cancelAnimationFrame(queued);queued=0;return}schedule();

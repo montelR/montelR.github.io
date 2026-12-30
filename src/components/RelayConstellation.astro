@@ -26,18 +26,19 @@ const positions=Array.from({length:13},(_,i)=>{
     <figure class="relay-map">
       <div class="relay-map-image"><img data-relay-frame src="/assets/relay-constellation/frame-06.webp" width="900" height="760" alt="Holographic 3D constellation connecting four numbered destinations: authorized scope, central gateway, verified snapshot and targeted evidence." loading="lazy" decoding="async"/>
         <div class="relay-hotspots" hidden>
-          {nodes.map(([title,,color],i)=><button type="button" class="relay-hotspot" data-relay-node={i} aria-label={`Select ${String(i+1).padStart(2,'0')}: ${title}`} aria-controls={`relay-detail-${i}`} aria-pressed="false" style={`--node-color:${color};--node-x:${positions[6][i][0]}%;--node-y:${positions[6][i][1]}%`}><span aria-hidden="true"></span></button>)}
+          {nodes.map(([title,,color],i)=><button type="button" class="relay-hotspot" id={`relay-node-${i}`} data-relay-node={i} aria-label={`Select ${String(i+1).padStart(2,'0')}: ${title}`} aria-controls={`relay-detail-${i}`} aria-pressed="false" style={`--node-color:${color};--node-x:${positions[6][i][0]}%;--node-y:${positions[6][i][1]}%`}><span aria-hidden="true"></span></button>)}
         </div>
       </div>
       <figcaption><span><i aria-hidden="true"></i>Conceptual connection map</span><span>Illustrative routes · not live topology</span></figcaption>
-      <p class="relay-select-hint" hidden><span data-relay-selection role="status">Select a glowing node to explore its route.</span></p>
+      <p class="relay-select-hint" hidden><span data-relay-selection role="status">Select a glowing node or a route card.</span></p>
     </figure>
     <div class="relay-console-notes">
       <p class="relay-console-label">ROUTE INDEX <span>01 — 04</span></p>
       <ol class="relay-nodes" role="list">
         {nodes.map(([title,detail,color],index)=><li id={`relay-detail-${index}`} data-relay-detail={index} style={'--node-color:'+color}>
           <span class="relay-node-index" aria-hidden="true"><b>{String(index+1).padStart(2,'0')}</b></span>
-          <div><strong>{title}</strong><p>{detail}</p></div>
+          <div><strong>{title}</strong><p id={`relay-description-${index}`}>{detail}</p></div>
+          <button type="button" class="relay-detail-button" data-relay-detail-button={index} aria-label={`Select route ${String(index+1).padStart(2,'0')}: ${title}`} aria-describedby={`relay-description-${index}`} aria-controls={`relay-node-${index}`} aria-pressed="false" hidden></button>
         </li>)}
       </ol>
       <a class="relay-map-link" href="/case-studies/bounded-retrieval/">Read the verified retrieval case study <span aria-hidden="true">↗</span></a>
@@ -70,6 +71,10 @@ const positions=Array.from({length:13},(_,i)=>{
 .relay-console-label{display:flex;align-items:center;justify-content:space-between;color:#9db8d3;font-size:.71rem;font-weight:750;letter-spacing:.11em;padding-bottom:.75rem;border-bottom:1px solid #33455c;margin:0}
 .relay-nodes{list-style:none;margin:0;padding:0}
 .relay-nodes li{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:11px;padding:clamp(12px,1.4vw,18px) 9px;border-bottom:1px solid #314257;position:relative;isolation:isolate;border-radius:10px;overflow:hidden;transition:box-shadow .5s ease}
+.relay-detail-button{position:absolute;inset:0;width:100%;height:100%;z-index:2;border:0;border-radius:inherit;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+.relay-detail-button[hidden]{display:none}
+.relay-detail-button:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--node-color) 44%,transparent)}
+.relay-detail-button:focus-visible{outline:2px solid #e9f6ff;outline-offset:-3px}
 .relay-nodes li::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(ellipse at 6% 48%,color-mix(in srgb,var(--node-color) 35%,transparent),transparent 68%),radial-gradient(ellipse at 95% 110%,color-mix(in srgb,var(--node-color) 20%,transparent),transparent 65%),linear-gradient(100deg,#13283a,#0e1728);transform:scale(.90);transition:opacity .52s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1);pointer-events:none}
 .relay-nodes li[data-selected=true]::before{opacity:1;transform:scale(1)}
 .relay-nodes li[data-selected=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--node-color) 70%,transparent),0 0 18px color-mix(in srgb,var(--node-color) 16%,transparent)}
@@ -95,6 +100,7 @@ const positions=Array.from({length:13},(_,i)=>{
     const urls=Array.from({length:13},(_,i)=>'/assets/relay-constellation/frame-'+String(i).padStart(2,'0')+'.webp');
     const hotspots=[...stage.querySelectorAll<HTMLButtonElement>('[data-relay-node]')];
     const details=[...stage.querySelectorAll<HTMLElement>('[data-relay-detail]')];
+    const cardControls=[...stage.querySelectorAll<HTMLButtonElement>('[data-relay-detail-button]')];
     const hint=stage.querySelector<HTMLElement>('.relay-select-hint');
     const status=stage.querySelector<HTMLElement>('[data-relay-selection]');
     const positions=JSON.parse(stage.dataset.nodePositions||'[]') as number[][][];
@@ -108,9 +114,11 @@ const positions=Array.from({length:13},(_,i)=>{
     function select(i:number){
       hotspots.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
       details.forEach((detail,j)=>detail.dataset.selected=String(i===j));
+      cardControls.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
       if(status)status.textContent='Selected: '+details[i]?.querySelector('strong')?.textContent+'.';
     }
     hotspots.forEach((node,i)=>node.addEventListener('click',()=>select(i)));
+    cardControls.forEach((button,i)=>{button.addEventListener('click',()=>select(i));button.hidden=false});
     stage.querySelector<HTMLElement>('.relay-hotspots')?.removeAttribute('hidden');
     hint?.removeAttribute('hidden');
     const poster=6,decoded=new Map<number,HTMLImageElement>(),inflight=new Set<number>(),failed=new Set<number>();
