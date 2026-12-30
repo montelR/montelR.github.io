@@ -1,7 +1,23 @@
 ---
+import '../../styles/editorial.css';
+import EditorialSpotlight from '../../components/EditorialSpotlight.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import {getCollection} from 'astro:content';
 const entries=(await getCollection('cases')).sort((a,b)=>a.data.order-b.data.order);
+const lead=entries.find(entry=>entry.id==='stale-cross-tab-write')!;
+const remaining=entries.filter(entry=>entry.id!==lead.id);
 ---
-<BaseLayout title="Engineering Case Studies & QA Evidence" description="Read Montel Rice's software QA, recovery, performance, infrastructure and AI evaluation investigations with scoped results."><header class="page-head"><p class="eyebrow">Evidence before conclusions</p><h1>Engineering case studies</h1><p>Problems, test design, observed results, and limits. These are documented summaries of independent projects.</p><a class="button" href="/evaluation-lab/">Try the AI Evaluation Lab</a></header><div class="card-grid section">{entries.map(entry=><ProjectCard heading="h2" entry={entry} section="case-studies"/>)}</div></BaseLayout>
+<BaseLayout title="Engineering Case Studies & QA Evidence" description="Read Montel Rice's software QA, recovery, performance, infrastructure and AI evaluation investigations with scoped results.">
+  <header class="page-head editorial-head">
+    <p class="eyebrow">Evidence before conclusions</p><h1>Engineering case studies<span class="accent-period">.</span></h1>
+    <p class="editorial-subtitle">The problem. The decision. The proof.</p>
+    <p>Problems, test design, observed results, and limits. These are documented summaries of independent projects.</p>
+    <a class="button" href="/evaluation-lab/">Try the AI Evaluation Lab</a>
+  </header>
+  <section class="editorial-section" aria-labelledby="case-collection">
+    <div class="editorial-section-heading"><div><p class="eyebrow">Selected investigations</p><h2 id="case-collection">Seven stories of verification.</h2></div><p>Every number is a scoped historical result, linked to its methodology and limitations.</p></div>
+    <div class="card-grid editorial-grid case-grid"><ProjectCard heading="h3" entry={lead} section="case-studies" variant="lead-case"/>{remaining.map(entry=><ProjectCard heading="h3" entry={entry} section="case-studies"/>)}</div>
+  </section>
+  <EditorialSpotlight />
+</BaseLayout>

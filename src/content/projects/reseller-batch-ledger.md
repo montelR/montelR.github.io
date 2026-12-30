@@ -13,6 +13,8 @@ Reseller Batch Ledger helps bulk-lot resellers track inventory, allocation of ba
 
 [Explore the public product overview](https://indigo-software-labs.5vc7gnjnk8.workers.dev/reseller-batch-ledger/).
 
+[Try a simplified interactive workflow with fictional data](/evaluation-lab/#reseller-ledger-demo).
+
 <figure class="product-screen"><img src="/assets/ledger-dashboard.webp" width="1280" height="640" loading="lazy" alt="Ledger dashboard with fictional financial totals, recent activity and inventory navigation"/><figcaption>Published dashboard screen with fictional example data.</figcaption></figure>
 
 <figure class="product-screen"><img src="/assets/ledger-allocation.webp" width="1280" height="640" loading="lazy" alt="Ledger batch-cost allocation screen with fictional item quantities and assigned costs"/><figcaption>Published allocation screen with fictional example data.</figcaption></figure>

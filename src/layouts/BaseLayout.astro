@@ -2,6 +2,7 @@
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
+import '../styles/project-motion.css';
 const { title = 'Engineering portfolio', description = 'Montel Rice: enterprise IT support, independent software QA, automation and released applications.', noindex = false } = Astro.props;
 const pageTitle=`${title} | Montel Rice`;
 const canonical=new URL(Astro.url.pathname,'https://montelr.github.io').href;
@@ -31,6 +32,95 @@ const shareImage='https://montelr.github.io/assets/montel-rice-share.png';
     <meta name="theme-color" content="#16121d" media="(prefers-color-scheme: dark)" />
     <title>{pageTitle}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Keep the reading DOM unchanged. Name bounded, visible text elements
+      // for native snapshot replacement only for actual document transitions.
+      (() => {
+        const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+        const supported = CSS.supports('view-transition-class: portfolio-copy') &&
+          CSS.supports('selector(::view-transition-new(.portfolio-copy))');
+        if (!supported) return;
+        const marked = new Map();
+        let generation = 0;
+        const selector = '.tags,.metric,.stage-layer,.proof-copy,.concept-caption,h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,figcaption,legend,caption,pre,code,output,label,button,a,summary,small,strong,span';
+        const clear = () => {
+          for (const [element, original] of marked) {
+            for (const [property, value, priority] of original) {
+              if (value) element.style.setProperty(property, value, priority);
+              else element.style.removeProperty(property);
+            }
+          }
+          marked.clear();
+        };
+        const projectRoute = raw => {
+          if (!raw) return null;
+          try {
+            const url = new URL(raw, location.href);
+            if (url.origin !== location.origin) return null;
+            if (url.pathname === '/' || /^\/projects\/?$/.test(url.pathname)) return 'collection';
+            return /^\/projects\/([a-z0-9-]+)\/?$/.exec(url.pathname)?.[1] || null;
+          } catch { return null; }
+        };
+        // Assign a shared name only to the project in the actual same-origin
+        // navigation pair, not every card. History restores use the same pair.
+        const sharedProject = (event, phase) => {
+          const here = projectRoute(location.href);
+          const there = projectRoute(phase === 'out' ? event.activation?.entry?.url :
+            window.navigation?.activation?.from?.url);
+          if (!here || !there) return null;
+          const id = here === 'collection' && there !== 'collection' ? there :
+            here !== 'collection' && there === 'collection' ? here : null;
+          if (!id) return null;
+          const node = document.querySelector('[data-project-transition="' + id + '"]');
+          if (!node) return null;
+          const rect = node.getBoundingClientRect();
+          if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight ||
+              rect.right <= 0 || rect.left >= innerWidth) return null;
+          return {node, id};
+        };
+        const mark = (element, name, klass) => {
+          const props = ['view-transition-name','view-transition-class'];
+          marked.set(element, props.map(p => [p,element.style.getPropertyValue(p),element.style.getPropertyPriority(p)]));
+          element.style.setProperty('view-transition-name',name);
+          element.style.setProperty('view-transition-class',klass);
+        };
+        function prepare(event, phase) {
+          const ticket = ++generation;
+          clear();
+          const transition = event.viewTransition;
+          if (!transition || !motion.matches) return;
+          const project = sharedProject(event, phase);
+          if (project) mark(project.node, 'portfolio-project-' + project.id, 'portfolio-project');
+          const roots = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean);
+          const candidates = roots.flatMap(root => [...root.querySelectorAll(selector)]);
+          const picked = [];
+          for (const element of candidates) {
+            if (picked.length >= 32) break;
+            if (picked.some(parent => parent.contains(element))) continue;
+            // Preserve the card as one shared snapshot, while all the remaining
+            // visible copy keeps its existing staggered replacement.
+            if (project && (project.node.contains(element) || element.contains(project.node))) continue;
+            if (!element.textContent.trim() || element.closest('[hidden],[aria-hidden="true"]')) continue;
+            if (element.querySelector('input,textarea,select,img,video,canvas,iframe')) continue;
+            const rect = element.getBoundingClientRect();
+            if (rect.width < 2 || rect.height < 2 || rect.bottom <= 0 || rect.top >= innerHeight ||
+                rect.right <= 0 || rect.left >= innerWidth || getComputedStyle(element).visibility !== 'visible') continue;
+            // Inline runs with multiple fragments remain captured by the nearest
+            // enclosing text block or the ordinary page transition.
+            if (element.getClientRects().length !== 1) continue;
+            mark(element, 'portfolio-copy-' + phase + '-' + picked.length,
+              'portfolio-copy portfolio-copy-' + phase + ' portfolio-copy-phase-' + (picked.length % 4));
+            picked.push(element);
+          }
+          const finish = () => { if (ticket === generation) clear(); };
+          transition.finished.then(finish, finish);
+        }
+        addEventListener('pageswap', event => prepare(event, 'out'));
+        addEventListener('pagereveal', event => prepare(event, 'in'));
+        // Ignore a cleanup callback from an older, restored BFCache document.
+        motion.addEventListener('change', () => { generation++; clear(); });
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

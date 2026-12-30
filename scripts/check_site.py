@@ -9,6 +9,7 @@ allowed_contact_links = {"https://www.linkedin.com/in/montel-rice-6b89a544b", "h
 contact_links = set()
 descriptions = set()
 allowed_public_links = {
+    "/projects/": {"https://github.com/montelR/montelR.github.io"},
     "/projects/reseller-batch-ledger/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/reseller-batch-ledger/"},
     "/projects/job-application-tracker/": {"https://indigo-software-labs.5vc7gnjnk8.workers.dev/job-application-tracker/"},
     "/projects/audio-underlay/": {"https://apps.apple.com/us/app/audio-underlay/id6831832229"},
@@ -144,8 +145,14 @@ for route in sorted(expected):
         assert not u.scheme and not u.netloc, (route, href)
         if u.path:
             assert u.path in expected or u.path == "/Montel_Rice_Resume.pdf" or (route == "/case-studies/stale-cross-tab-write/" and u.path == "/assets/sample-qa-report.pdf"), (route, href)
-        if u.fragment and not u.path:
-            assert u.fragment in parser.ids, (route,href)
+        if u.fragment:
+            if not u.path:
+                destination = parser
+            else:
+                assert u.path in expected, (route, href)
+                destination = Page()
+                destination.feed((root / u.path.strip("/") / "index.html").read_text())
+            assert u.fragment in destination.ids, (route, href)
         link_count += 1
 assert contact_links == allowed_contact_links, contact_links
 assert "Allow: /" in (root / "robots.txt").read_text()

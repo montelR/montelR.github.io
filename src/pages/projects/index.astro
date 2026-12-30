@@ -1,7 +1,32 @@
 ---
+import '../../styles/editorial.css';
+import EditorialSpotlight from '../../components/EditorialSpotlight.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import {getCollection} from 'astro:content';
-const entries=(await getCollection('projects')).sort((a,b)=>a.data.order-b.data.order);
+const all=await getCollection('projects');
+const releaseOrder=['reseller-batch-ledger','job-application-tracker','audio-underlay'];
+const released=releaseOrder.map(id=>all.find(entry=>entry.id===id)!);
+const engineering=all.filter(entry=>!releaseOrder.includes(entry.id)).sort((a,b)=>a.data.order-b.data.order);
 ---
-<BaseLayout title="Projects: Released Software & Engineering" description="Explore Montel Rice's released software and independent engineering projects, with technical evidence and honest scope."><header class="page-head"><p class="eyebrow">Portfolio</p><h1>Projects</h1><p>Independent work in AI systems, infrastructure, and software reliability.</p></header><div class="card-grid section">{entries.map(entry=><ProjectCard heading="h2" entry={entry}/>)}</div></BaseLayout>
+<BaseLayout title="Projects: Released Software & Engineering" description="Explore Montel Rice's released software and independent engineering projects, with technical evidence and honest scope.">
+  <header class="page-head editorial-head">
+    <p class="eyebrow">Portfolio / Selected work</p>
+    <h1>Projects<span class="accent-period">.</span></h1>
+    <p class="editorial-subtitle">Real workflows. Engineering backed by evidence.</p>
+    <p>Independent work in web and iOS software, automation, infrastructure and software reliability.</p>
+  </header>
+  <section class="editorial-section" aria-labelledby="released-projects">
+    <div class="editorial-section-heading"><div><p class="eyebrow">01 / Shipped products</p><h2 id="released-projects">Released software.</h2></div><p>Public interfaces, fictional example data and documented engineering scope.</p></div>
+    <div class="card-grid editorial-grid release-grid">{released.map(entry=><ProjectCard heading="h3" entry={entry} variant={entry.id==='audio-underlay'?'wide-card':'standard'}/>)}</div>
+  </section>
+  <section class="editorial-section" aria-labelledby="engineering-projects">
+    <div class="editorial-section-heading"><div><p class="eyebrow">02 / Independent engineering</p><h2 id="engineering-projects">Systems behind the software.</h2></div><p>Conceptual illustrations, documented constraints and historical evidence.</p></div>
+    <div class="card-grid editorial-grid engineering-grid">{engineering.map(entry=><ProjectCard heading="h3" entry={entry} variant={entry.id==='sentinel'?'wide-card':'standard'}/>)}</div>
+  </section>
+  <section class="editorial-section portfolio-build" aria-labelledby="portfolio-build-heading">
+    <div><p class="eyebrow">03 / This site is a project</p><h2 id="portfolio-build-heading">The portfolio itself.</h2><p>Designed to make complex engineering work easy to explore. This static Astro site combines responsive editorial layouts, native page transitions, browser-only demonstrations and reproducible verification.</p><a class="button primary" href="https://github.com/montelR/montelR.github.io">Explore the source and tests <span aria-hidden="true">↗</span></a></div>
+    <div class="portfolio-build-details"><div><span aria-hidden="true">01</span><strong>Responsive by design</strong><small>Light, dark and narrow-screen layouts.</small></div><div><span aria-hidden="true">02</span><strong>Progressive enhancement</strong><small>Native motion, reduced-motion and ordinary-link fallbacks.</small></div><div><span aria-hidden="true">03</span><strong>Verification before release</strong><small>Local browser, accessibility and regression checks.</small></div></div>
+  </section>
+  <EditorialSpotlight />
+</BaseLayout>
